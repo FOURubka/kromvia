@@ -51,6 +51,7 @@ public final class ModuleInfo {
 		put("frame_graph", "frame_report", "A live graph of frame times with your average FPS and 1% lows. Red bars are stutters.");
 		put("waypoints", "compass", "Press B to drop a waypoint where you stand, B again next to it to remove it. A red one marks where you died. Your party sees new ones as pings.");
 		put("death_recap", "death_coords", "After you die, shows who hit you, with what, how much damage and from how far.");
+		put("profile_card", "tab_ping", "Sneak and right-click a player to open their Kromvia profile.");
 		put("tab_ping", "tab_ping", "Shows ping as a number in the player list.");
 		put("crosshair", "crosshair", "Your own crosshair: style, size, gap and colour.");
 		put("no_hurt_cam", "no_hurt_cam", "Stops the screen shaking when you take damage.");

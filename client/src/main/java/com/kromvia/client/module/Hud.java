@@ -95,6 +95,13 @@ public final class Hud {
 
 	private static boolean cardHeld, listHeld;
 
+	public static final Module PROFILE_CARD = new Module("profile_card", "Profile Card", Module.Category.UTILITY, Module.Corner.TOP_LEFT, true) {
+		@Override
+		public boolean hud() {
+			return false;
+		}
+	}.icon(net.minecraft.world.item.Items.NAME_TAG);
+
 	public static void tick(Minecraft mc) {
 		com.kromvia.client.Config.tick();
 		com.kromvia.client.Config.serverChanged(mc, com.kromvia.client.Config.currentServer(mc));
@@ -113,13 +120,13 @@ public final class Hud {
 		for (Module m : KromviaClient.MODULES) {
 			if (m.enabled) m.tick(mc);
 		}
-		boolean card = free && mc.player.isShiftKeyDown() && mc.options.keyUse.isDown();
+		boolean card = free && PROFILE_CARD.enabled && mc.player.isShiftKeyDown() && mc.options.keyUse.isDown();
 		if (card && !cardHeld && com.kromvia.client.Launcher.PRESENT && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult) {
 			net.minecraft.world.entity.Entity e = ((net.minecraft.world.phys.EntityHitResult) mc.hitResult).getEntity();
 			if (e instanceof net.minecraft.world.entity.player.Player && e != mc.player) Mc.setScreen(new com.kromvia.client.ui.CardScreen(null, e.getName().getString()));
 		}
 		cardHeld = card;
-		boolean list = free && com.kromvia.client.Launcher.PRESENT && mc.options.keyPlayerList.isDown() && mc.options.keyAttack.isDown();
+		boolean list = free && PROFILE_CARD.enabled && com.kromvia.client.Launcher.PRESENT && mc.options.keyPlayerList.isDown() && mc.options.keyAttack.isDown();
 		if (list && !listHeld) Mc.setScreen(new com.kromvia.client.ui.PlayersScreen());
 		listHeld = list;
 		com.kromvia.client.GameStats.tick(mc);
