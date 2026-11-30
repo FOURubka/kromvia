@@ -10,7 +10,7 @@
   position: sticky;
   top: 90px;
   aspect-ratio: 4 / 5;
-  background-color: var(--b-rim);
+  background-color: var(--b-rim, var(--surface-2));
 }
 
 .stage {

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DISCORD_INVITE, type Lang } from "@/lib/i18n-shared";
 import { Glyph } from "./Glyph";
-import { LangSwitch } from "./LangSwitch";
 import s from "./Header.module.css";
 
 const T = {
@@ -107,7 +106,6 @@ export function Header({ lang }: { lang: Lang }) {
             <Link href="/download" className={`btn ${s.download}`}>
               <Glyph name="download" size={16} /> {t.download}
             </Link>
-            <LangSwitch lang={lang} className={s.lang} />
           </nav>
           <button className={s.menu} aria-label={menu ? t.close : t.open} aria-expanded={menu} onClick={() => setMenu(!menu)}>
             <Glyph name={menu ? "x" : "menu"} size={22} />

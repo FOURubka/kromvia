@@ -128,12 +128,14 @@ p {
 }
 
 .block {
+  position: relative;
   border-radius: var(--radius-xl);
-  background: var(--surface);
+  background: var(--b-face, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--b-rim, transparent);
 }
 
 .block.glass {
-  background: var(--surface);
+  background: var(--b-face, var(--surface));
 }
 
 a.block,

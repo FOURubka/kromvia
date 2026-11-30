@@ -1,18 +1,9 @@
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { LANGS, LANG_COOKIE, type Lang } from "./i18n-shared";
 
 export { LANGS, LANG_COOKIE, type Lang };
 
-const isLang = (v: string | undefined): v is Lang => !!v && v in LANGS;
-
 export async function getLang(): Promise<Lang> {
-  const saved = (await cookies()).get(LANG_COOKIE)?.value;
-  if (isLang(saved)) return saved;
-  const accept = (await headers()).get("accept-language") ?? "";
-  for (const part of accept.split(",")) {
-    const code = part.split(";")[0].trim().toLowerCase().split("-")[0];
-    if (isLang(code)) return code;
-  }
   return "en";
 }
 
