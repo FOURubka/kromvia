@@ -414,13 +414,13 @@ pub async fn icon(instance_id: &str, folder: &str, file: &str) -> Result<Option<
     if let Some(url) = tokio::task::spawn_blocking(move || embedded_icon(&path)).await.map_err(|e| e.to_string())? {
         return Ok(Some(url));
     }
-    let Some(entry) = read_index(instance_id).into_iter().find(|e| e.folder == folder && e.file == file && !e.is_curseforge()) else {
+    let Some(entry) = read_index(instance_id).into_iter().find(|e| e.folder == folder && e.file == file) else {
         return Ok(None);
     };
     if let Some(cached) = REMOTE.lock().unwrap().get(&entry.project_id) {
         return Ok(cached.clone());
     }
-    let url = modrinth::project(&entry.project_id).await?.icon_url;
+    let url = if entry.is_curseforge() { curseforge::icon_url(&entry.project_id).await? } else { modrinth::project(&entry.project_id).await?.icon_url };
     REMOTE.lock().unwrap().insert(entry.project_id, url.clone());
     Ok(url)
 }

@@ -233,6 +233,10 @@ pub async fn search(query: &str, kind: ContentKind, inst: Option<&Instance>, off
     })
 }
 
+pub async fn icon_url(mod_id: &str) -> Result<Option<String>, String> {
+    Ok(get::<Data<Mod>>(&format!("/mods/{mod_id}"), &[]).await?.data.logo.map(|l| l.thumbnail_url))
+}
+
 pub async fn categories(kind: ContentKind) -> Result<Vec<Category>, String> {
     let class = class_id(kind)?;
     let list: Data<Vec<CfCategory>> = get("/categories", &[("gameId", MINECRAFT), ("classId", class)]).await?;
