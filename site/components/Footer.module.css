@@ -50,6 +50,20 @@
   color: var(--text);
 }
 
+.linkBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  color: var(--text);
+}
+
 .legal {
   display: flex;
   flex-wrap: wrap;

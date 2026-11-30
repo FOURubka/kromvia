@@ -47,6 +47,7 @@ export default async function Download() {
   const t = T[lang];
   const platforms = [...PLATFORMS].sort((a, b) => Number(b.os === os) - Number(a.os === os));
   return (
+    <>
     <div className="wrap">
       <header className={`page-head ${s.head}`}>
         <h1>{t.head}</h1>
@@ -56,7 +57,9 @@ export default async function Download() {
             : t.soon}
         </p>
       </header>
-      <div className={s.grid}>
+    </div>
+      <div className={`pattern-band ${s.band}`}>
+      <div className={`wrap ${s.grid}`}>
         {platforms.map((p) => {
           const files = p.files.flatMap((f) => {
             const file = rel?.files.find((r) => r.platform === f.id);
@@ -85,6 +88,8 @@ export default async function Download() {
           );
         })}
       </div>
+      </div>
+    <div className="wrap">
       <div className={s.after}>
         <div>
           <h3>{t.after}</h3>
@@ -101,5 +106,6 @@ export default async function Download() {
         </div>
       </div>
     </div>
+    </>
   );
 }

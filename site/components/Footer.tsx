@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { DISCORD_INVITE, SUPPORT_JAR, type Lang } from "@/lib/i18n-shared";
+import { ConsentButton } from "./Consent";
 import s from "./Footer.module.css";
 
 const T = {
   en: {
-    home: "Kromvia home", download: "Download", features: "Features", cosmetics: "Cosmetics", changelog: "Changelog",
-    community: "Community", players: "Find players", top: "Top players", rooms: "Rooms", support: "Support Kromvia",
+    home: "Kromvia home", download: "Download", features: "Features", cosmetics: "Cosmetics", changelog: "Changelog", content: "Mods & packs", compare: "Compare", status: "Status",
+    community: "Community", players: "Find players", top: "Top players", servers: "Servers", builds: "Public builds", rooms: "Rooms", support: "Support Kromvia",
     legal: "Legal", privacy: "Privacy", terms: "Terms",
     disclaimer: "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
   },
   uk: {
-    home: "Kromvia, головна", download: "Завантажити", features: "Можливості", cosmetics: "Косметика", changelog: "Зміни",
-    community: "Спільнота", players: "Пошук гравців", top: "Топ гравців", rooms: "Кімнати", support: "Підтримати Kromvia",
+    home: "Kromvia, головна", download: "Завантажити", features: "Можливості", cosmetics: "Косметика", changelog: "Зміни", content: "Моди й паки", compare: "Порівняння", status: "Статус",
+    community: "Спільнота", players: "Пошук гравців", top: "Топ гравців", servers: "Сервери", builds: "Публічні збірки", rooms: "Кімнати", support: "Підтримати Kromvia",
     legal: "Правове", privacy: "Конфіденційність", terms: "Умови",
     disclaimer: "Не є офіційним продуктом Minecraft. Не схвалено Mojang чи Microsoft і не повʼязано з ними.",
   },
@@ -34,13 +35,18 @@ export function Footer({ lang }: { lang: Lang }) {
           <b>Kromvia</b>
           <Link href="/download">{t.download}</Link>
           <Link href="/features">{t.features}</Link>
+          <Link href="/content">{t.content}</Link>
           <Link href="/cosmetics">{t.cosmetics}</Link>
           <Link href="/changelog">{t.changelog}</Link>
+          <Link href="/compare">{t.compare}</Link>
+          <Link href="/status">{t.status}</Link>
         </nav>
         <nav className={s.col}>
           <b>{t.community}</b>
           <Link href="/players">{t.players}</Link>
           <Link href="/top">{t.top}</Link>
+          <Link href="/servers">{t.servers}</Link>
+          <Link href="/builds">{t.builds}</Link>
           <Link href="/rooms">{t.rooms}</Link>
           <Link href="/faq">FAQ</Link>
           <a href={DISCORD_INVITE} target="_blank" rel="noopener">Discord</a>
@@ -50,6 +56,7 @@ export function Footer({ lang }: { lang: Lang }) {
           <b>{t.legal}</b>
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
+          <ConsentButton lang={lang} className={s.linkBtn} />
         </nav>
       </div>
       <div className={`wrap ${s.legal}`}>

@@ -1,0 +1,250 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.card {
+  --card-bg: var(--surface);
+  --card-text: var(--text);
+  --card-muted: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  grid-column: span 2;
+  min-height: 240px;
+  padding: 26px 28px 28px;
+  border-radius: 28px;
+  background: var(--card-bg);
+  color: var(--card-text);
+}
+
+.card[data-size="big"] {
+  grid-column: span 3;
+  min-height: 300px;
+}
+
+.card[data-size="big"]:first-child {
+  border-radius: 28px 28px 72px 28px;
+}
+
+.card[data-size="big"]:nth-child(2) {
+  border-radius: 28px 28px 28px 72px;
+}
+
+.card[data-size="wide"] {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 0;
+}
+
+.card[data-size="wide"] .body {
+  flex: 1 1 380px;
+}
+
+.card[data-tone="violet"] {
+  --card-bg: #3a2862;
+  --card-text: #f1e7ff;
+  --card-muted: #d6c6f2;
+}
+
+.card[data-tone="teal"] {
+  --card-bg: #1a2e2b;
+  --card-text: #dcf1ec;
+  --card-muted: #b4d2cb;
+}
+
+.card[data-tone="rust"] {
+  --card-bg: #3a2320;
+  --card-text: #ffe4dc;
+  --card-muted: #e4c1b7;
+}
+
+.card[data-tone="amber"] {
+  --card-bg: #342b16;
+  --card-text: #fff0c7;
+  --card-muted: #e0d2a6;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variation-settings: "ROND" 100;
+}
+
+.card[data-size="wide"] .tag {
+  flex: 0 0 auto;
+  min-width: 160px;
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+
+.badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--badge-bg);
+  transition: rotate var(--spring-slow), scale var(--spring);
+}
+
+.card:hover .badge::before {
+  scale: 1.08;
+}
+
+.card:hover .badge:is([data-shape="cookie"], [data-shape="sunny"])::before {
+  rotate: 60deg;
+}
+
+.badge :global(svg) {
+  transition: scale var(--spring-fast);
+}
+
+.card:hover .badge :global(svg) {
+  scale: 1.12;
+}
+
+.card {
+  transition: border-radius var(--spring), translate var(--spring);
+}
+
+.card:hover {
+  translate: 0 -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .badge::before,
+  .badge :global(svg) {
+    transition: none;
+  }
+
+  .card:hover {
+    translate: none;
+  }
+}
+
+.badge :global(svg) {
+  position: relative;
+  color: var(--badge-fg);
+}
+
+.badge[data-shape="arch"]::before {
+  border-radius: 24px 24px 10px 10px;
+}
+
+.badge[data-shape="cookie"]::before {
+  clip-path: var(--shape-cookie);
+}
+
+.badge[data-shape="sunny"]::before {
+  clip-path: var(--shape-sunny);
+}
+
+.badge[data-shape="pentagon"]::before {
+  clip-path: var(--shape-pentagon);
+}
+
+.badge[data-tone="violet"] {
+  --badge-bg: var(--accent);
+  --badge-fg: var(--accent-text);
+}
+
+.badge[data-tone="teal"] {
+  --badge-bg: #9ed8c9;
+  --badge-fg: #0f2d27;
+}
+
+.badge[data-tone="rust"] {
+  --badge-bg: #74362a;
+  --badge-fg: #ffd9cf;
+}
+
+.badge[data-tone="plum"] {
+  --badge-bg: var(--accent-deep);
+  --badge-fg: var(--on-accent-deep);
+}
+
+.badge[data-tone="amber"] {
+  --badge-bg: #5a4712;
+  --badge-fg: #ffe08a;
+}
+
+.body {
+  display: grid;
+  gap: 10px;
+}
+
+.body h3 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.card[data-size="big"] .body h3 {
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+.body p {
+  max-width: 520px;
+  color: var(--card-muted);
+  font-size: 15px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.card[data-size="wide"] .chips {
+  margin-top: 0;
+}
+
+.card[data-tone] .chips :global(.chip) {
+  background: color-mix(in srgb, var(--card-text) 10%, transparent);
+  color: var(--card-text);
+}
+
+.card[data-tone] .chips :global(.chip.on) {
+  background: var(--card-text);
+  color: var(--card-bg);
+}
+
+.val {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .card,
+  .card[data-size="big"] {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+}
+
+.chips :global(.chip) {
+  transition:
+    background var(--fade-slow),
+    color var(--fade-slow),
+    scale var(--spring-fast);
+}
+
+.chips :global(.chip.on) {
+  scale: 1.04;
+}

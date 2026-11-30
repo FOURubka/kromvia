@@ -4,7 +4,10 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Listener, Manager, Runtime};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
+
+use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
 use crate::engine::game::launch::Games;
 use crate::engine::game::loaders::LoaderKind;
@@ -19,11 +22,26 @@ const HANDSHAKE: u32 = 0;
 const FRAME: u32 = 1;
 const REFRESH: Duration = Duration::from_secs(30);
 
+static STREAMER: AtomicBool = AtomicBool::new(false);
+static SENDER: OnceLock<UnboundedSender<Value>> = OnceLock::new();
+static LAST: Mutex<Option<(Instance, Scene)>> = Mutex::new(None);
+
+pub fn set_streamer(on: bool) {
+    if STREAMER.swap(on, Ordering::Relaxed) == on {
+        return;
+    }
+    let last = LAST.lock().unwrap().clone();
+    if let (Some(tx), Some((inst, scene))) = (SENDER.get(), last) {
+        let _ = tx.send(activity(&inst, &scene));
+    }
+}
+
 pub fn start<R: Runtime>(app: &AppHandle<R>) {
     if APP_ID.is_empty() {
         return;
     }
     let (tx, rx) = unbounded_channel::<Value>();
+    let _ = SENDER.set(tx.clone());
     let idle = idle_activity();
     tauri::async_runtime::spawn(run(app.clone(), rx, idle.clone()));
     let started = tx.clone();
@@ -98,6 +116,7 @@ fn idle_activity() -> Value {
     })
 }
 
+#[derive(Clone)]
 pub enum Scene {
     Menu,
     Singleplayer,
@@ -106,6 +125,8 @@ pub enum Scene {
 }
 
 fn activity(inst: &Instance, scene: &Scene) -> Value {
+    *LAST.lock().unwrap() = Some((inst.clone(), scene.clone()));
+    let hidden = STREAMER.load(Ordering::Relaxed);
     let version = match &inst.loader {
         Some(l) => format!("Minecraft {} · {}", inst.mc_version, loader_name(l.kind)),
         None => format!("Minecraft {}", inst.mc_version),
@@ -114,6 +135,7 @@ fn activity(inst: &Instance, scene: &Scene) -> Value {
         Scene::Menu => (format!("In the menu · {}", inst.name), version.clone()),
         Scene::Singleplayer => ("Playing singleplayer".to_string(), format!("{} · {version}", inst.name)),
         Scene::Room => ("Hosting a room for friends".to_string(), format!("{} · {version}", inst.name)),
+        Scene::Server(..) if hidden => ("Playing multiplayer".to_string(), format!("{} · {version}", inst.name)),
         Scene::Server(host, _) => (format!("Playing on {host}"), format!("{} · {version}", inst.name)),
     };
     let mut a = json!({
@@ -123,10 +145,14 @@ fn activity(inst: &Instance, scene: &Scene) -> Value {
         "timestamps": { "start": now() },
         "assets": { "large_image": "logo", "large_text": format!("Kromvia · {version}"), "large_url": SITE },
     });
-    let Scene::Server(host, players) = scene else {
+    let Scene::Server(host, players) = scene.clone() else {
         a["buttons"] = json!([{ "label": "Kromvia", "url": SITE }]);
         return a;
     };
+    if hidden {
+        a["buttons"] = json!([{ "label": "Kromvia", "url": SITE }]);
+        return a;
+    }
     a["assets"]["small_image"] = json!(format!("https://api.mcstatus.io/v2/icon/{host}"));
     a["assets"]["small_text"] = json!(match players {
         Some((online, max)) => format!("{host} · {online}/{max} online"),

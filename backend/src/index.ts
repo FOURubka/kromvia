@@ -8,6 +8,7 @@ import { DEV, NAME, isDev, STALE_MS } from "./playing";
 import { asset, downloads, manifest } from "./update";
 import { PERF_DAYS, PERF_PER_DAY, insight, normGpu, projectsOf, runMods } from "./perf";
 import { PART_SIZE, RELAY_PART_PATH, dropOwned, relays } from "./relay";
+import { bump, hit, report } from "./stats";
 export { Hub } from "./hub";
 
 export type Env = {
@@ -24,6 +25,7 @@ export type Env = {
   CURSEFORGE_API_KEY?: string;
   GITHUB_TOKEN?: string;
   BOT_API_KEY?: string;
+  STATS_KEY?: string;
 };
 
 type Account = { id: string; pubkey: string; name: string; mc_uuid: string | null; cosmetics: string; profile: string; created: number; seen: number };
@@ -96,6 +98,7 @@ app.get("/health", (c) => c.json({ ok: true }));
 app.get("/update/:target/:arch/:version", async (c) => {
   if (!c.env.GITHUB_TOKEN) return fail(503, "updates are not set up");
   const out = await manifest(c.env.GITHUB_TOKEN, new URL(c.req.url).origin, c.req.query("channel") === "beta");
+  await bump(c.env.DB, `update:${c.req.param("version").slice(0, 24)}`).catch(() => {});
   return out ? c.json(out) : fail(503, "no release");
 });
 
@@ -122,6 +125,7 @@ app.get("/download/:platform", async (c) => {
   if (!c.env.GITHUB_TOKEN) return fail(503, "downloads are not set up");
   const file = (await downloads(c.env.GITHUB_TOKEN))?.files.find((f) => f.platform === c.req.param("platform"));
   if (!file) return fail(404, "no such download");
+  await bump(c.env.DB, `dl:${file.platform}`).catch(() => {});
   const res = await asset(c.env.GITHUB_TOKEN, String(file.id));
   if (!res.ok) return fail(404, "no such file");
   const headers = new Headers({ "content-type": "application/octet-stream", "content-disposition": `attachment; filename="${file.name}"` });
@@ -464,6 +468,30 @@ app.get("/perf/insight", async (c) => {
   if (!/^[A-Za-z0-9]{8}$/.test(mod)) return fail(400, "bad mod");
   const mine = projectsOf((c.req.query("with") ?? "").split(","));
   return c.json(await insight(c.env.DB, mod, normGpu(c.req.query("gpu")), (c.req.query("mc") ?? "").slice(0, 32), mine, Date.now()));
+});
+
+const SITE = ["https://kromvia.com", "https://www.kromvia.com"];
+app.use("/a/*", cors({ origin: SITE, allowMethods: ["GET", "POST"], allowHeaders: ["authorization", "content-type"] }));
+
+app.post("/a/hit", async (c) => {
+  const bytes = await readCapped(c.req.raw, 2048);
+  if (!bytes) return fail(413, "body too large");
+  try {
+    await hit(c.env.DB, c.req.raw, JSON.parse(new TextDecoder().decode(bytes)));
+  } catch {
+    return fail(400, "body is not JSON");
+  }
+  return c.body(null, 204);
+});
+
+app.get("/a/stats", async (c) => {
+  const key = c.env.STATS_KEY;
+  const given = (c.req.header("authorization") ?? "").replace(/^Bearer /, "");
+  let diff = !key || given.length !== key.length ? 1 : 0;
+  for (let i = 0; key && i < key.length; i++) diff |= key.charCodeAt(i) ^ given.charCodeAt(i);
+  if (diff) return fail(401, "wrong key");
+  const days = Math.min(Math.max(Number(c.req.query("days")) || 30, 1), 180);
+  return c.json(await report(c.env.DB, days), 200, { "cache-control": "no-store" });
 });
 
 app.use("/v1/*", async (c, next) => {

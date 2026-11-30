@@ -85,6 +85,7 @@ function App() {
   }, []);
   const [palette, setPalette] = useState(false);
   const [contentTab, setContentTab] = useState<Kind>("mod");
+  const [contentLink, setContentLink] = useState<{ kind: Kind; project: string; n: number } | null>(null);
   const background = useAppearance();
   const [intro, setIntro] = useState(needsOnboarding);
   const [onboarding, setOnboarding] = useState(needsOnboarding);
@@ -112,6 +113,21 @@ function App() {
       });
     take();
     const un = listen("pack-request", take);
+    return () => {
+      un.then((f) => f());
+    };
+  }, []);
+
+  useEffect(() => {
+    const take = () =>
+      invoke<{ kind: Kind; project: string } | null>("content_request").then((link) => {
+        if (!link) return;
+        setContentTab(link.kind);
+        setContentLink((l) => ({ ...link, n: (l?.n ?? 0) + 1 }));
+        setPage("content");
+      });
+    take();
+    const un = listen("content-request", take);
     return () => {
       un.then((f) => f());
     };
@@ -173,7 +189,7 @@ function App() {
             </div>
             <MiniPlayer />
           </nav>
-          <main className="main" ref={main}>
+          <main className="main" data-page={page} ref={main}>
             <div className="page" key={page} data-page={page}>
               <Recover page>
                 {page === "home" && <Home onNavigate={setPage} />}
@@ -190,7 +206,7 @@ function App() {
                     }}
                   />
                 )}
-                {page === "content" && <Content initialTab={contentTab} />}
+                {page === "content" && <Content key={contentLink?.n} initialTab={contentTab} initialProject={contentLink?.project} />}
                 {page === "skins" && <Wardrobe />}
                 {page === "accounts" && <Accounts />}
                 {page === "notes" && <Notes onPage={(p) => PAGES.includes(p as Page) && setPage(p as Page)} />}

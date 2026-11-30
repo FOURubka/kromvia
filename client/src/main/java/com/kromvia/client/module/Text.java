@@ -78,6 +78,7 @@ public final class Text {
 
 			@Override
 			protected String text(Minecraft mc) {
+				if (com.kromvia.client.module.Privacy.hidesCoords()) return com.kromvia.client.module.Privacy.HIDDEN;
 				if (mc.player == null) return "";
 				var p = mc.player;
 				String xyz = layout.index() == 1
@@ -164,6 +165,7 @@ public final class Text {
 		return new TextModule("server", "Server Address", Module.Category.HUD, false) {
 			@Override
 			protected String text(Minecraft mc) {
+				if (com.kromvia.client.module.Privacy.hidesCoords()) return com.kromvia.client.module.Privacy.HIDDEN;
 				ServerData s = mc.getCurrentServer();
 				return s == null ? "" : s.ip;
 			}

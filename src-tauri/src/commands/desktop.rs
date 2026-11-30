@@ -65,15 +65,46 @@ pub fn pack_code(url: &str) -> Option<String> {
     ((4..=16).contains(&code.len()) && code.chars().all(|c| c.is_ascii_alphanumeric())).then(|| code.to_ascii_uppercase())
 }
 
-pub fn open_pack<'a>(app: &AppHandle, urls: impl IntoIterator<Item = &'a str>) {
-    let Some(code) = urls.into_iter().find_map(pack_code) else { return };
-    *app.state::<PendingPack>().0.lock().unwrap() = Some(code);
-    crate::tray::show_main(app);
-    let _ = app.emit("pack-request", ());
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+pub struct ContentLink {
+    pub kind: String,
+    pub project: String,
+}
+
+#[derive(Default)]
+pub struct PendingContent(pub Mutex<Option<ContentLink>>);
+
+pub fn content_link(url: &str) -> Option<ContentLink> {
+    let (kind, project) = url.strip_prefix("kromvia://content/")?.trim_end_matches('/').split_once('/')?;
+    let kind_ok = ["mod", "modpack", "resourcepack", "shader", "datapack"].contains(&kind);
+    let project_ok = (1..=64).contains(&project.len()) && project.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    (kind_ok && project_ok).then(|| ContentLink { kind: kind.into(), project: project.into() })
+}
+
+pub fn open_link<'a>(app: &AppHandle, urls: impl IntoIterator<Item = &'a str>) {
+    for url in urls {
+        if let Some(code) = pack_code(url) {
+            *app.state::<PendingPack>().0.lock().unwrap() = Some(code);
+            crate::tray::show_main(app);
+            let _ = app.emit("pack-request", ());
+            return;
+        }
+        if let Some(link) = content_link(url) {
+            *app.state::<PendingContent>().0.lock().unwrap() = Some(link);
+            crate::tray::show_main(app);
+            let _ = app.emit("content-request", ());
+            return;
+        }
+    }
 }
 
 #[tauri::command]
 pub fn pack_request(pending: State<'_, PendingPack>) -> Option<String> {
+    pending.0.lock().unwrap().take()
+}
+
+#[tauri::command]
+pub fn content_request(pending: State<'_, PendingContent>) -> Option<ContentLink> {
     pending.0.lock().unwrap().take()
 }
 
@@ -161,7 +192,7 @@ pub async fn media_control(action: String) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::pack_code;
+    use super::{content_link, pack_code, ContentLink};
 
     #[test]
     fn reads_pack_links() {
@@ -170,6 +201,17 @@ mod tests {
         assert_eq!(pack_code("kromvia://pack/../x"), None);
         assert_eq!(pack_code("kromvia://room/AB23CD45"), None);
         assert_eq!(pack_code("https://kromvia.com/s/AB23CD45"), None);
+    }
+
+    #[test]
+    fn reads_content_links() {
+        let link = |k: &str, p: &str| Some(ContentLink { kind: k.into(), project: p.into() });
+        assert_eq!(content_link("kromvia://content/mod/AANobbMI"), link("mod", "AANobbMI"));
+        assert_eq!(content_link("kromvia://content/modpack/fabulously-optimized/"), link("modpack", "fabulously-optimized"));
+        assert_eq!(content_link("kromvia://content/plugin/AANobbMI"), None);
+        assert_eq!(content_link("kromvia://content/mod/../x"), None);
+        assert_eq!(content_link("kromvia://content/mod/"), None);
+        assert_eq!(content_link("kromvia://pack/AB23CD45"), None);
     }
 }
 

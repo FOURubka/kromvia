@@ -47,6 +47,10 @@ public final class PauseExtras {
 		right.put("Mods", b -> Mc.setScreen(new ModsScreen(screen, true)));
 		right.put("Edit HUD", b -> Mc.setScreen(new HudEditor(screen)));
 		right.put("Profiles", b -> Mc.setScreen(new ProfilesScreen(screen)));
+		right.put(com.kromvia.client.module.Privacy.on() ? "Streamer: On" : "Streamer: Off", b -> {
+			com.kromvia.client.module.Privacy.toggle();
+			Mc.setScreen(screen);
+		});
 		int y = mid - right.size() * 24 / 2;
 		for (java.util.Map.Entry<String, Button.OnPress> e : right.entrySet()) {
 			add.accept(new KButton(rx - BUTTON_W / 2, y, BUTTON_W, 20, Component.literal(e.getKey()), e.getValue()));

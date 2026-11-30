@@ -19,6 +19,7 @@ import { Glyph } from "../ui/Glyph";
 import { Empty } from "../ui/Empty";
 import { ProfileCard } from "./ProfileCard";
 import { ProfileEditor } from "./ProfileEditor";
+import { PlayWeek } from "./PlayWeek";
 import type { Card } from "./card";
 import "./profile.css";
 
@@ -270,6 +271,7 @@ export function Profile({ onFriends, onPlayer }: { onFriends: () => void; onPlay
               </button>
             </section>
           )}
+        <PlayWeek />
         <div className="profile-columns">
           <section className="card">
             <h2>{t("profile.topBuilds")}</h2>

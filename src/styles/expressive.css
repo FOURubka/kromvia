@@ -402,3 +402,139 @@ div.hit-icon::after {
   background: var(--text-muted);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M440-183v-274L200-596v274l240 139Zm80 0 240-139v-274L520-457v274Zm-80 92L160-252q-19-11-29.5-29T120-321v-318q0-22 10.5-40t29.5-29l280-161q19-11 40-11t40 11l280 161q19 11 29.5 29t10.5 40v318q0 22-10.5 40T800-252L520-91q-19 11-40 11t-40-11Zm200-528 77-44-237-137-78 45 238 136Zm-160 93 78-45-237-137-78 45 237 137Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+.shell:not([data-bg]) .main {
+  background: var(--bg) url("/patterns/home.svg") center top / auto 384px repeat;
+}
+
+.shell:not([data-bg]) .main[data-page="profile"] {
+  background-image: url("/patterns/profile.svg");
+}
+
+.shell:not([data-bg]) .main[data-page="rooms"] {
+  background-image: url("/patterns/rooms.svg");
+}
+
+.shell:not([data-bg]) .main[data-page="friends"] {
+  background-image: url("/patterns/friends.svg");
+}
+
+.shell:not([data-bg]) .main[data-page="builds"] {
+  background-image: url("/patterns/builds.svg");
+}
+
+.shell:not([data-bg]) .main[data-page="content"] {
+  background-image: url("/patterns/content.svg");
+}
+
+.shell:not([data-bg]) .main[data-page="skins"] {
+  background-image: url("/patterns/skins.svg");
+}
+
+.shell:not([data-bg]) .main[data-page="accounts"] {
+  background-image: url("/patterns/accounts.svg");
+}
+
+.shell:not([data-bg]) .main[data-page="notes"] {
+  background-image: url("/patterns/notes.svg");
+}
+
+.shell:not([data-bg]) .main[data-page="settings"] {
+  background-image: url("/patterns/settings.svg");
+}
+
+.server .friends-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.friend-server {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: -1px;
+}
+
+.page {
+  animation: none;
+}
+
+.page > * {
+  animation: page-rise var(--spring-slow) both;
+}
+
+.page > :nth-child(2) { animation-delay: 40ms; }
+.page > :nth-child(3) { animation-delay: 80ms; }
+.page > :nth-child(4) { animation-delay: 120ms; }
+.page > :nth-child(5) { animation-delay: 160ms; }
+.page > :nth-child(n + 6) { animation-delay: 200ms; }
+
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.985;
+  }
+}
+
+.tile,
+.cosmetic-card {
+  transition:
+    background var(--fade),
+    color var(--fade),
+    border-radius var(--spring-fast),
+    translate var(--spring);
+}
+
+.tile:hover,
+.cosmetic-card:hover {
+  translate: 0 -3px;
+}
+
+.tile .model-icon,
+.instance .model-icon {
+  transition: scale var(--spring), rotate var(--spring);
+}
+
+.tile:hover .model-icon,
+.instance:hover .model-icon {
+  scale: 1.1;
+  rotate: -6deg;
+}
+
+.server .letter {
+  transition: border-radius var(--spring), rotate var(--spring);
+}
+
+.server:hover .letter {
+  border-radius: 8px;
+  rotate: -10deg;
+}
+
+.launch {
+  transition:
+    background var(--fade),
+    border-radius var(--spring-fast),
+    scale var(--spring-fast);
+}
+
+.launch:active {
+  scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page > * {
+    animation: none;
+  }
+
+  .tile:hover,
+  .cosmetic-card:hover {
+    translate: none;
+  }
+}

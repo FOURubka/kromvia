@@ -416,7 +416,7 @@ function useSocialState() {
     l.play(l.current, { join: host });
   };
 
-  return { party, invites, partyActions, myId, connected, online, rooms, join, servers, joinServer, hideServer, setHideServer, statuses, games, myStatus, setMyStatus, myClan, reloadClan, clanChat, clanMembers, clanUnread, sendClan, openClan, chats, unread, totalUnread, error, connect, openChat, send, refreshPresence: () => invoke("social_presence").catch(() => {}) };
+  return { party, invites, partyActions, myId, connected, online, rooms, join, servers, friendNames: Object.fromEntries(gameFriends.map((f) => [f.id, f.name])) as Record<string, string>, joinServer, hideServer, setHideServer, statuses, games, myStatus, setMyStatus, myClan, reloadClan, clanChat, clanMembers, clanUnread, sendClan, openClan, chats, unread, totalUnread, error, connect, openChat, send, refreshPresence: () => invoke("social_presence").catch(() => {}) };
 }
 
 type Social = ReturnType<typeof useSocialState>;

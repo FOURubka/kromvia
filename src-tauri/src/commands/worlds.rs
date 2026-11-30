@@ -168,3 +168,17 @@ pub fn instance_repair(app: AppHandle, jobs: State<'_, Jobs>, id: String) -> Res
         if broken == 0 { Ok(()) } else { Err(format!("repaired {broken}")) }
     })
 }
+
+#[derive(serde::Serialize)]
+pub struct PlayStats {
+    id: String,
+    name: String,
+    stats: instances::Stats,
+}
+
+#[tauri::command]
+pub async fn play_stats() -> Result<Vec<PlayStats>, String> {
+    tauri::async_runtime::spawn_blocking(|| instances::list().into_iter().map(|i| PlayStats { stats: instances::stats(&i.id), id: i.id, name: i.name }).collect())
+        .await
+        .map_err(|e| e.to_string())
+}

@@ -11,4 +11,3 @@ cp ../src/profile/card.ts ../src/profile/badges.ts launcher/profile/
 cp ../src/art/emblems.ts launcher/art/
 node scripts/modules.mjs
 node scripts/badges.mjs
-cp ../design/1793298752922-01a188ee-e648-75aa-9ad1-0e5bf196abd2.png public/banner.png

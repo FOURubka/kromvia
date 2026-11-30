@@ -1129,6 +1129,10 @@ fn playing<R: Runtime>(app: &AppHandle<R>, run_id: u64, text: &str) {
         let _ = app.emit("game-social", &v["social"]);
         return;
     }
+    if let Some(on) = v["streamer"].as_bool() {
+        crate::engine::discord::set_streamer(on);
+        return;
+    }
     if v["wardrobe"].as_bool() == Some(true) {
         if let Some(w) = crate::engine::wardrobe::load() {
             let _ = app.emit("wardrobe-changed", w);
@@ -1276,6 +1280,12 @@ async fn pump<R: Runtime>(app: AppHandle<R>, run_id: u64, instance_id: String, n
     let mut lines = BufReader::new(stream).lines();
     let mut parser = LogParser::default();
     let mut on_server = false;
+    let mut server: Option<(String, Instant)> = None;
+    let flush = |server: &mut Option<(String, Instant)>| {
+        if let Some((host, since)) = server.take() {
+            instances::record_server(&instance_id, &host, since.elapsed().as_secs());
+        }
+    };
     while let Ok(Some(line)) = lines.next_line().await {
         if let Some(line) = parser.push(&line) {
             {
@@ -1289,10 +1299,15 @@ async fn pump<R: Runtime>(app: AppHandle<R>, run_id: u64, instance_id: String, n
                 match presence_host(&line.text) {
                     Some(Some(host)) => {
                         on_server = true;
+                        if server.as_ref().map(|(h, _)| h != &host).unwrap_or(true) {
+                            flush(&mut server);
+                            server = Some((host.clone(), Instant::now()));
+                        }
                         crate::engine::worlds::mark_place(&instance_id, Some(crate::engine::worlds::Place { kind: "server".into(), name: host }));
                     }
                     Some(None) if on_server => {
                         on_server = false;
+                        flush(&mut server);
                         crate::engine::worlds::mark_place(&instance_id, None);
                     }
                     _ => {}
@@ -1314,6 +1329,7 @@ async fn pump<R: Runtime>(app: AppHandle<R>, run_id: u64, instance_id: String, n
             let _ = app.emit("game-log", LogEvent { run_id, line: &line });
         }
     }
+    flush(&mut server);
 }
 
 #[cfg(test)]

@@ -73,7 +73,7 @@ function savedTarget() {
   }
 }
 
-export function Content({ initialTab = "mod" }: { initialTab?: Tab }) {
+export function Content({ initialTab = "mod", initialProject }: { initialTab?: Tab; initialProject?: string }) {
   const { t } = useI18n();
   const [instances, setInstances] = useState<Instance[]>([]);
   const [target, setTarget] = useState<string | null>(savedTarget);
@@ -87,7 +87,10 @@ export function Content({ initialTab = "mod" }: { initialTab?: Tab }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState<Set<string>>(new Set());
   const [installed, setInstalled] = useState<Installed[]>([]);
-  const [open, setOpen] = useState<Hit | null>(null);
+  const [open, setOpen] = useState<Hit | null>(() =>
+    initialProject ? { project_id: initialProject, slug: initialProject, title: initialProject, description: "", icon_url: null, downloads: 0, author: "", follows: 0, date_modified: "" } : null,
+  );
+  const keepOpen = useRef(!!initialProject);
   const [asking, setAsking] = useState<{ hit: Hit; versionId: string | null } | null>(null);
   const [sort, setSort] = useState<Sort>("relevance");
   const [cats, setCats] = useState<string[]>([]);
@@ -169,7 +172,16 @@ export function Content({ initialTab = "mod" }: { initialTab?: Tab }) {
   }, [tab, inst?.id, source, cats, gameVersion, loader]);
 
   useEffect(() => {
-    setOpen(null);
+    if (!initialProject) return;
+    invoke<{ id: string; title: string }>("content_project", { projectId: initialProject }).then(
+      (p) => setOpen((o) => (o?.project_id === initialProject ? { ...o, project_id: p.id, title: p.title } : o)),
+      () => {},
+    );
+  }, []);
+
+  useEffect(() => {
+    if (keepOpen.current) keepOpen.current = false;
+    else setOpen(null);
     setCats([]);
     setCategories([]);
     if (tab === "installed") return;

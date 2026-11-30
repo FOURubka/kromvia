@@ -1,0 +1,149 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+.head > :global(.section-head) {
+  margin-bottom: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.tab {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  font-variation-settings: "ROND" 100;
+  cursor: pointer;
+  transition:
+    background var(--fade),
+    color var(--fade),
+    border-radius var(--spring-fast);
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab:active {
+  border-radius: var(--radius-md);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: var(--pill-w, 0);
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0;
+  translate: var(--pill-x, 0) 0;
+  transition:
+    translate var(--spring),
+    width var(--spring);
+}
+
+.tabs[data-ready]::before {
+  opacity: 1;
+}
+
+.tabs[data-ready] .tab[aria-selected="true"] {
+  background: transparent;
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  aspect-ratio: 16 / 10;
+  padding: clamp(12px, 2vw, 24px);
+  border-radius: 36px;
+  background: var(--surface);
+}
+
+.shot {
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 20px;
+  opacity: 0;
+  scale: 0.96;
+  translate: 0 10px;
+  transition:
+    opacity var(--exit),
+    scale var(--exit),
+    translate var(--exit);
+  pointer-events: none;
+}
+
+.shot[data-on] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  pointer-events: auto;
+  transition:
+    opacity var(--fade-slow),
+    scale var(--spring-slow),
+    translate var(--spring-slow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot,
+  .shot[data-on],
+  .tabs::before {
+    transition: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .tab {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .frame {
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .shot {
+    border-radius: 16px;
+  }
+}

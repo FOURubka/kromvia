@@ -26,4 +26,9 @@ public class PlayerTabOverlayMixin {
 		g.drawString(font, s, -font.width(s), 0, Extras.TAB_PING.color(ms), true);
 		g.pose().popMatrix();
 	}
+
+	@org.spongepowered.asm.mixin.injection.Inject(method = "getNameForDisplay", at = @org.spongepowered.asm.mixin.injection.At("RETURN"), cancellable = true)
+	private void kromvia$streamer(net.minecraft.client.multiplayer.PlayerInfo info, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.network.chat.Component> cir) {
+		if (com.kromvia.client.module.Privacy.on()) cir.setReturnValue(com.kromvia.client.module.Privacy.mask(cir.getReturnValue()));
+	}
 }

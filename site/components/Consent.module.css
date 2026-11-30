@@ -1,0 +1,98 @@
+.card {
+  position: fixed;
+  z-index: 60;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px 24px 20px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-2);
+  color: var(--text);
+  animation: rise var(--spring-slow) both;
+}
+
+.card[data-leaving] {
+  animation: drop var(--exit) both;
+}
+
+.cookie {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  clip-path: var(--shape-cookie);
+  background:
+    radial-gradient(circle at 32% 34%, var(--accent-deep) 0 5px, transparent 5.5px),
+    radial-gradient(circle at 64% 28%, var(--accent-deep) 0 3.5px, transparent 4px),
+    radial-gradient(circle at 70% 62%, var(--accent-deep) 0 5.5px, transparent 6px),
+    radial-gradient(circle at 38% 70%, var(--accent-deep) 0 4px, transparent 4.5px),
+    var(--accent);
+  animation: spin 1.4s cubic-bezier(0.38, 1.21, 0.22, 1) 0.15s both;
+  transition: rotate var(--spring);
+}
+
+.card:hover .cookie {
+  rotate: 20deg;
+}
+
+.head {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.body {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 14.5px;
+}
+
+.more {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    scale: 0.92;
+  }
+}
+
+@keyframes drop {
+  to {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+@keyframes spin {
+  from {
+    rotate: -120deg;
+    scale: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cookie {
+    animation: none;
+  }
+}

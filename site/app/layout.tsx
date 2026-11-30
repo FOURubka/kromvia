@@ -3,6 +3,7 @@ import { Manrope, Unbounded } from "next/font/google";
 import localFont from "next/font/local";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Consent } from "@/components/Consent";
 import { getLang } from "@/lib/i18n";
 import "./globals.css";
 
@@ -28,9 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL("https://kromvia.com"),
     title: { default: m.title, template: "%s · Kromvia" },
     description: m.description,
+    alternates: { canonical: "./" },
     icons: { icon: "/logo.svg" },
-    openGraph: { siteName: "Kromvia", images: ["/banner.jpg"], type: "website" },
-    twitter: { card: "summary_large_image", images: ["/banner.jpg"] },
+    openGraph: { siteName: "Kromvia", type: "website" },
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -44,6 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Header lang={lang} />
         <main>{children}</main>
         <Footer lang={lang} />
+        <Consent lang={lang} />
       </body>
     </html>
   );

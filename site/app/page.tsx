@@ -3,7 +3,10 @@ import { BeeCards } from "@/components/BeeCard";
 import { Glyph } from "@/components/Glyph";
 import { HeroMontage } from "@/components/HeroMontage";
 import { Showcase } from "@/components/Showcase";
+import { ShotTabs } from "@/components/ShotTabs";
+import { FeatureCards } from "@/components/FeatureCards";
 import { content } from "@/lib/content";
+import { release } from "@/lib/api";
 import { getLang, getOs, OS_NAME } from "@/lib/i18n";
 import s from "./home.module.css";
 
@@ -19,8 +22,10 @@ const T = {
     browse: "Browse cosmetics",
     boring: "The launcher handles the boring part",
     friends: "Play with friends without running a server",
-    roomsAlt: "A Kromvia bee opening a door",
     shotAlt: "The Instances page of the Kromvia launcher with a list of installed mods",
+    ctaTitle: ["Your worlds, ", "one Play away"],
+    ctaText: (v: string | null) => `${v ? `Kromvia ${v} is` : "Kromvia is"} free for Windows, macOS and Linux. Instances, mods and worlds stay on your computer.`,
+    allPlatforms: "All platforms",
   },
   uk: {
     title: ["Лаунчер Minecraft з власним ", "вбудованим клієнтом"],
@@ -33,14 +38,16 @@ const T = {
     browse: "Переглянути косметику",
     boring: "Нудну частину лаунчер бере на себе",
     friends: "Грай з друзями без свого сервера",
-    roomsAlt: "Бджілка Kromvia відчиняє двері",
     shotAlt: "Сторінка збірок у лаунчері Kromvia зі списком встановлених модів",
+    ctaTitle: ["Твої світи ", "за одне «Грати»"],
+    ctaText: (v: string | null) => `${v ? `Kromvia ${v}` : "Kromvia"} безкоштовний для Windows, macOS і Linux. Збірки, моди й світи лишаються на твоєму компʼютері.`,
+    allPlatforms: "Усі платформи",
   },
 };
 
 export default async function Home() {
   const lang = await getLang();
-  const os = await getOs();
+  const [os, rel] = await Promise.all([getOs(), release()]);
   const t = T[lang];
   const { CLIENT, LAUNCHER, SOCIAL } = content(lang);
   return (
@@ -99,40 +106,45 @@ export default async function Home() {
 
       <section className="section">
         <div className="wrap">
-          <div className="section-head center">
-            <h2>{t.boring}</h2>
-          </div>
-          <img src="/shots/launcher-instances.webp" alt={t.shotAlt} width={1440} height={900} loading="lazy" className={s.shot} />
-          <div className={s.feats}>
-            {LAUNCHER.map((c) => (
-              <div key={c.title}>
-                <b>{c.title}</b>
-                <p>{c.text}</p>
-              </div>
-            ))}
-          </div>
+          <ShotTabs lang={lang}>
+            <div className="section-head">
+              <h2>{t.boring}</h2>
+            </div>
+          </ShotTabs>
+          <FeatureCards cards={LAUNCHER} lang={lang} />
         </div>
       </section>
 
       <section className="section">
-        <div className={`wrap ${s.split}`}>
-          <div className="section-head">
+        <div className="wrap">
+          <div className="section-head center">
             <h2>{t.friends}</h2>
-            {SOCIAL.map((c) => (
-              <div key={c.title} className={s.socialRow}>
-                <div>
-                  <b>{c.title}</b>
-                  <p>{c.text}</p>
-                </div>
-              </div>
-            ))}
           </div>
-          <div className={s.roomsArt}>
-            <img src="/bee/rooms.webp" alt={t.roomsAlt} className={s.roomsBee} />
-          </div>
+          <FeatureCards cards={SOCIAL} lang={lang} social />
         </div>
       </section>
 
+      <section className={`pattern-band ${s.ctaBand}`}>
+        <div className="wrap">
+          <div className={s.cta}>
+            <div>
+              <h2>
+                {t.ctaTitle[0]}
+                <em>{t.ctaTitle[1]}</em>
+              </h2>
+              <p>{t.ctaText(rel?.version ?? null)}</p>
+            </div>
+            <div className={s.ctaActions}>
+              <Link href="/download" className="btn big">
+                <Glyph name="download" size={20} /> {os ? t.downloadFor(OS_NAME[os]) : t.launch}
+              </Link>
+              <Link href="/download" className={`btn ghost ${s.ctaGhost}`}>
+                {t.allPlatforms}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

@@ -66,6 +66,7 @@ public final class Info {
 		@Override
 		protected String text(Minecraft mc) {
 			if (mc.player == null || mc.level == null) return "";
+			if (Privacy.hidesCoords()) return Privacy.HIDDEN;
 			double x = mc.player.getX(), z = mc.player.getZ();
 			if (mc.level.dimension() == Level.NETHER) return "Overworld " + Mth.floor(x * 8) + " " + Mth.floor(z * 8);
 			if (mc.level.dimension() == Level.OVERWORLD) return "Nether " + Mth.floor(x / 8) + " " + Mth.floor(z / 8);

@@ -6,7 +6,7 @@ mod watchdog;
 use tauri::{Emitter, Manager, WindowEvent};
 use tauri_plugin_deep_link::DeepLinkExt;
 
-use commands::desktop::{PendingLaunch, PendingPack};
+use commands::desktop::{PendingContent, PendingLaunch, PendingPack};
 use engine::core::{crashlog, jobs::Jobs, paths};
 use engine::game::launch::Games;
 use engine::shortcut;
@@ -30,6 +30,7 @@ pub fn run() {
         .manage(watchdog::UiReady::default())
         .manage(engine::social::Live::default())
         .manage(PendingPack::default())
+        .manage(PendingContent::default())
         .manage(PendingLaunch(std::sync::Mutex::new(shortcut::requested(std::env::args()))))
         .setup(|app| {
             paths::init(app.path().app_data_dir()?);
@@ -54,9 +55,9 @@ pub fn run() {
                 }
             }
             let handle = app.handle().clone();
-            app.deep_link().on_open_url(move |e| commands::desktop::open_pack(&handle, e.urls().iter().map(|u| u.as_str())));
+            app.deep_link().on_open_url(move |e| commands::desktop::open_link(&handle, e.urls().iter().map(|u| u.as_str())));
             if let Ok(Some(urls)) = app.deep_link().get_current() {
-                commands::desktop::open_pack(app.handle(), urls.iter().map(|u| u.as_str()));
+                commands::desktop::open_link(app.handle(), urls.iter().map(|u| u.as_str()));
             }
             engine::discord::start(app.handle());
             engine::media::start(app.handle());
@@ -162,6 +163,7 @@ pub fn run() {
             commands::game::support_report_send,
             commands::game::bug_report_send,
             commands::worlds::instance_info,
+            commands::worlds::play_stats,
             commands::worlds::instance_summary,
             commands::worlds::instance_open_log,
             commands::worlds::instance_clean,
@@ -209,6 +211,7 @@ pub fn run() {
             commands::desktop::shortcut_create,
             commands::desktop::launch_request,
             commands::desktop::pack_request,
+            commands::desktop::content_request,
             commands::desktop::launcher_log,
             commands::desktop::ui_ready,
             commands::update::update_check,

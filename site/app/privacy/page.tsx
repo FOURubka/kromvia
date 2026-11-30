@@ -27,6 +27,9 @@ const T = {
     crashH: "Crash reports",
     crash:
       "When the game crashes, the launcher can send the end of the game log, the crash report, your mod file names, the Minecraft, loader and launcher versions and your operating system to us. It only does that when you press Send or turn on automatic reports in Settings. Before sending, the launcher removes your nickname, account ID, home folder path and sign-in tokens. Reports aren't tied to your Kromvia account and are deleted after 60 days.",
+    statsH: "Site visit counting",
+    stats:
+      "The first time you open kromvia.com, it asks whether it may count your visits. If you say no, the site sends nothing. If you allow it, your browser keeps a random ID (not a cookie, it lives in local storage), and for each page you open we store that ID, the page address, the site you came from, your country as Cloudflare sees it, whether you are on a phone or a computer, and your browser language. No IP address, no account, no fingerprinting. Visit records are deleted after 180 days. You can change your answer any time with Cookie settings at the bottom of every page; saying no also deletes the ID from your browser. Separately, we count how many times each launcher file is downloaded and how many update checks each launcher version makes, as plain daily numbers with nothing about who made them.",
     abuseH: "Abuse protection",
     abuse:
       "To limit spam, we count requests, new accounts and crash reports per network. For sign-ups we keep your IP network (for IPv6, the /64 block) for 24 hours; for crash reports we keep only a hash of it. Our hosting provider, Cloudflare, keeps short-lived request logs.",
@@ -65,6 +68,9 @@ const T = {
     crashH: "Звіти про падіння",
     crash:
       "Коли гра падає, лаунчер може надіслати нам кінець ігрового логу, краш-репорт, назви файлів модів, версії Minecraft, лоадера й лаунчера та твою ОС. Він робить це тільки коли ти натиснеш «Надіслати» або ввімкнеш автоматичні звіти в Налаштуваннях. Перед відправкою лаунчер прибирає нік, ID акаунта, шлях до домашньої папки й токени входу. Звіти не привʼязані до акаунта Kromvia і видаляються через 60 днів.",
+    statsH: "Підрахунок відвідувань сайту",
+    stats:
+      "Коли ти вперше відкриваєш kromvia.com, сайт питає, чи можна рахувати твої візити. Якщо відмовишся, сайт нічого не надсилає. Якщо дозволиш, браузер зберігає випадковий ID (не cookie, а локальне сховище), і для кожної відкритої сторінки ми записуємо цей ID, адресу сторінки, сайт, з якого ти прийшов, країну за даними Cloudflare, телефон це чи компʼютер і мову браузера. Без IP-адреси, без акаунта, без фінгерпринтингу. Записи видаляються через 180 днів. Змінити відповідь можна будь-коли через «Налаштування cookie» внизу кожної сторінки; відмова також стирає ID з браузера. Окремо ми рахуємо, скільки разів завантажили кожен файл лаунчера і скільки перевірок оновлень робить кожна версія лаунчера, просто як числа за день, без даних про те, хто це зробив.",
     abuseH: "Захист від зловживань",
     abuse:
       "Щоб обмежити спам, ми рахуємо запити, нові акаунти й звіти про падіння по мережах. Для реєстрацій ми зберігаємо твою IP-мережу (для IPv6 блок /64) на 24 години, для звітів про падіння тільки її хеш. Наш хостинг Cloudflare зберігає короткочасні логи запитів.",
@@ -107,6 +113,9 @@ export default async function Privacy() {
 
         <h2>{t.crashH}</h2>
         <p>{t.crash}</p>
+
+        <h2 id="analytics">{t.statsH}</h2>
+        <p>{t.stats}</p>
 
         <h2>{t.abuseH}</h2>
         <p>{t.abuse}</p>

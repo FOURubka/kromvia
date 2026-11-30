@@ -17,6 +17,7 @@ import { ImportInstances } from "./ImportInstances";
 import { MinimapOffer } from "./MinimapOffer";
 import { TileMenu } from "./TileMenu";
 import { Select } from "../ui/Select";
+import { useSocial } from "../friends/social";
 
 export type Nav = "builds" | "content" | "skins" | "rooms" | "accounts";
 type LibrarySkin = { id: string; slim: boolean; dataUrl: string };
@@ -34,6 +35,7 @@ type Server = { name: string; address: string; color: string };
 const SERVERS_KEY = "kromvia.servers";
 const HIDDEN_KEY = "kromvia.serversHidden";
 const TINTS = ["#e0a53c", "#3a8fd9", "#5fb83f", "#d94a4a", "#b98cf0", "#12907e", "#d9466f"];
+const hostKey = (a: string) => a.trim().toLowerCase().replace(/\.$/, "").replace(/:25565$/, "");
 const validAddress = (a: string) => /^[a-zA-Z0-9.:-]{1,253}$/.test(a) && !a.startsWith("-");
 
 function ago(seconds: number, t: ReturnType<typeof useI18n>["t"]) {
@@ -85,6 +87,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Nav) => void }) {
   const { t } = useI18n();
   const l = useLauncher();
   const { current, instances } = l;
+  const social = useSocial();
   const [creating, setCreating] = useState(false);
   const [newCode, setNewCode] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -111,6 +114,9 @@ export function Home({ onNavigate }: { onNavigate: (page: Nav) => void }) {
   const [draft, setDraft] = useState({ name: "", address: "" });
   const [hidden, setHidden] = useState<string[]>(hiddenServers);
   const servers = [...SERVERS.filter((sv) => !hidden.includes(sv.address)), ...custom];
+  const savedHosts = new Set(servers.map((sv) => hostKey(sv.address)));
+  const friendsOn: Record<string, string[]> = {};
+  for (const [id, host] of Object.entries(social.servers)) (friendsOn[hostKey(host)] ??= []).push(social.friendNames[id] ?? "?");
   const draftOk = draft.name.trim() !== "" && validAddress(draft.address.trim());
 
   const saveCustom = (list: Server[]) => {
@@ -287,6 +293,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Nav) => void }) {
           <span className="quickbar-label">{t("home.quickPlay")}</span>
           {servers.map((sv) => {
             const st = status[sv.address];
+            const here = friendsOn[hostKey(sv.address)] ?? [];
             return (
               <span key={sv.address} className="server-wrap">
                 <button
@@ -305,6 +312,11 @@ export function Home({ onNavigate }: { onNavigate: (page: Nav) => void }) {
                       {st ? compact(st.online) : t("home.offline")}
                     </span>
                   )}
+                  {here.length > 0 && (
+                    <span className="friends-on" title={t("home.friendsHere", { names: here.join(", ") })}>
+                      <Glyph name="users-group" size={13} /> {here.length}
+                    </span>
+                  )}
                 </button>
                 <button className="server-remove" aria-label={t("servers.remove")} onClick={() => removeServer(sv.address)}>
                   ✕
@@ -312,6 +324,24 @@ export function Home({ onNavigate }: { onNavigate: (page: Nav) => void }) {
               </span>
             );
           })}
+          {Object.entries(friendsOn)
+            .filter(([host]) => !savedHosts.has(host))
+            .map(([host, names]) => (
+              <span key={host} className="server-wrap">
+                <button
+                  className="server friend-server"
+                  title={t("home.friendsHere", { names: names.join(", ") })}
+                  disabled={!current || !!run || !!job}
+                  onClick={() => current && l.play(current, { join: host })}
+                >
+                  <span className="letter">{names[0][0]}</span>
+                  {host}
+                  <span className="friends-on">
+                    <Glyph name="users-group" size={13} /> {names.length}
+                  </span>
+                </button>
+              </span>
+            ))}
           {adding ? (
             <form
               className="server-form"

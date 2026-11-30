@@ -352,6 +352,23 @@ pub struct Stats {
     pub play_seconds: u64,
     pub launches: u64,
     pub last_played: u64,
+    pub days: std::collections::BTreeMap<String, u64>,
+    pub servers: std::collections::BTreeMap<String, u64>,
+}
+
+const KEEP_DAYS: usize = 400;
+
+pub fn day_of(unix: u64) -> String {
+    let z = (unix / 86_400) as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02}")
 }
 
 fn stats_path(id: &str) -> Result<PathBuf, String> {
@@ -378,7 +395,20 @@ pub fn record_start(id: &str) {
 }
 
 pub fn record_play(id: &str, seconds: u64) {
-    update_stats(id, |s| s.play_seconds += seconds);
+    update_stats(id, |s| {
+        s.play_seconds += seconds;
+        *s.days.entry(day_of(now())).or_default() += seconds;
+        while s.days.len() > KEEP_DAYS {
+            s.days.pop_first();
+        }
+    });
+}
+
+pub fn record_server(id: &str, host: &str, seconds: u64) {
+    if seconds == 0 {
+        return;
+    }
+    update_stats(id, |s| *s.servers.entry(host.to_lowercase()).or_default() += seconds);
 }
 
 #[derive(Serialize, Debug, Default)]
@@ -472,6 +502,8 @@ mod tests {
         record_play(&a.id, 10);
         let s = stats(&a.id);
         assert_eq!((s.launches, s.play_seconds), (1, 100));
+        assert_eq!(s.days.values().sum::<u64>(), 100);
+        assert_eq!((day_of(0).as_str(), day_of(1_796_000_000).as_str()), ("1970-01-01", "2026-11-30"));
         assert!(s.last_played > 0);
 
         let logs = game_dir(&a.id).unwrap().join("logs");

@@ -79,6 +79,9 @@ public class KromviaClient implements ClientModInitializer {
 			com.kromvia.client.module.Perf.INSTANCE,
 			Extras.TAB_PING,
 			com.kromvia.client.module.Hud.PROFILE_CARD,
+			com.kromvia.client.module.Privacy.INSTANCE,
+			com.kromvia.client.module.AutoGG.INSTANCE,
+			com.kromvia.client.module.PartyHud.INSTANCE,
 			com.kromvia.client.ui.UiFont.FONT);
 
 	private static List<Module> withFx(Module... modules) {

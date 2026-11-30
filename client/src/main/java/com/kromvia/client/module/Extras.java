@@ -321,7 +321,7 @@ public final class Extras {
 		public void tick(Minecraft mc) {
 			if (mc.player == null) return;
 			boolean now = mc.player.isDeadOrDying();
-			if (now && !dead) {
+			if (now && !dead && !Privacy.hidesCoords()) {
 				var p = mc.player.blockPosition();
 				chat(mc, "§7You died at §f" + p.getX() + " " + p.getY() + " " + p.getZ() + " §7in §f" + mc.level.dimension().identifier().getPath());
 			}

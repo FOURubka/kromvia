@@ -76,31 +76,6 @@
   margin-top: 8px;
 }
 
-.socialRow {
-  display: grid;
-  gap: 4px;
-  margin-top: 10px;
-}
-
-.socialRow b {
-  font-size: 17px;
-}
-
-.socialRow p {
-  color: var(--text-muted);
-  font-size: 15px;
-}
-
-.roomsArt {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-.roomsBee {
-  width: min(100%, 440px);
-}
-
 .shot {
   display: block;
   width: 100%;
@@ -122,23 +97,6 @@
   }
 }
 
-.feats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px 32px;
-  margin-top: 40px;
-}
-
-.feats b {
-  font-size: 17px;
-}
-
-.feats p {
-  margin-top: 6px;
-  color: var(--text-muted);
-  font-size: 15px;
-}
-
 @media (max-width: 1100px) {
   .heroGrid {
     grid-template-columns: 1fr;
@@ -152,10 +110,6 @@
 
 @media (max-width: 860px) {
   .split {
-    grid-template-columns: 1fr;
-  }
-
-  .feats {
     grid-template-columns: 1fr;
   }
 
@@ -176,4 +130,55 @@
     height: 140px;
   }
 
+}
+
+.ctaBand {
+  margin-top: clamp(24px, 4vw, 48px);
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px 48px;
+  padding: clamp(32px, 6vw, 72px);
+  border-radius: 56px 56px 56px 20px;
+  background: var(--accent-deep);
+  color: var(--on-accent-deep);
+}
+
+.cta h2 {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.cta h2 em {
+  color: #f3eaff;
+}
+
+.cta p {
+  max-width: 520px;
+  margin-top: 14px;
+  color: color-mix(in srgb, var(--on-accent-deep) 82%, transparent);
+  font-size: 18px;
+}
+
+.ctaActions {
+  display: grid;
+  gap: 10px;
+  min-width: min(100%, 280px);
+}
+
+.ctaGhost {
+  background: #1b1424;
+}
+
+.ctaGhost:hover {
+  background: #241b30;
+}
+
+.cta > div:first-child {
+  flex: 1 1 460px;
 }

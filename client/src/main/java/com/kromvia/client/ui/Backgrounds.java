@@ -120,6 +120,10 @@ public final class Backgrounds {
 	}
 
 	public static boolean render(Gfx g) {
+		if (com.kromvia.client.compat.Reload.active()) {
+			if (!loaded.isEmpty()) keepOnly(-1, -1);
+			return false;
+		}
 		List<String> all = names();
 		if (all.isEmpty()) return false;
 		long now = System.currentTimeMillis();

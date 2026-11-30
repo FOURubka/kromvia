@@ -20,6 +20,8 @@ public class ChatComponentMixin {
 	@ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
 			at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private Component kromvia$timestamp(Component message) {
+		message = com.kromvia.client.module.Privacy.mask(message);
+		com.kromvia.client.module.AutoGG.seen(message);
 		if (!Features.CHAT_TIME.enabled) return message;
 		return Component.empty().append(Component.literal("[" + LocalTime.now().format(KROMVIA_TIME) + "] ").withStyle(ChatFormatting.DARK_GRAY)).append(message);
 	}

@@ -11,7 +11,7 @@ const T = {
   en: {
     nav: [
       { label: "Launcher", bee: "menu-launcher", title: "Launcher", links: [
-        { href: "/download", label: "Download" }, { href: "/features", label: "Features" }, { href: "/changelog", label: "Changelog" }, { href: "/compare", label: "Compare" }, { href: "/status", label: "Status" }, { href: "/faq", label: "FAQ" },
+        { href: "/download", label: "Download" }, { href: "/features", label: "Features" }, { href: "/content", label: "Mods & packs" }, { href: "/changelog", label: "Changelog" }, { href: "/compare", label: "Compare" }, { href: "/status", label: "Status" }, { href: "/faq", label: "FAQ" },
       ] },
       { label: "Client", bee: "menu-client", title: "Built-in client", links: [
         { href: "/features#client", label: "Modules" }, { href: "/cosmetics", label: "Cosmetics" },
@@ -25,7 +25,7 @@ const T = {
   uk: {
     nav: [
       { label: "Лаунчер", bee: "menu-launcher", title: "Лаунчер", links: [
-        { href: "/download", label: "Завантажити" }, { href: "/features", label: "Можливості" }, { href: "/changelog", label: "Зміни" }, { href: "/compare", label: "Порівняння" }, { href: "/status", label: "Статус" }, { href: "/faq", label: "FAQ" },
+        { href: "/download", label: "Завантажити" }, { href: "/features", label: "Можливості" }, { href: "/content", label: "Моди й паки" }, { href: "/changelog", label: "Зміни" }, { href: "/compare", label: "Порівняння" }, { href: "/status", label: "Статус" }, { href: "/faq", label: "FAQ" },
       ] },
       { label: "Клієнт", bee: "menu-client", title: "Вбудований клієнт", links: [
         { href: "/features#client", label: "Модулі" }, { href: "/cosmetics", label: "Косметика" },
