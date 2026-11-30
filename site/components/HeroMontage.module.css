@@ -3,10 +3,8 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 16px;
-  background: #07080b;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  border-radius: 28px;
+  background: #09070c;
 }
 
 .frame {
@@ -85,7 +83,7 @@
   width: 60px;
   height: 60px;
   margin: -30px 0 0 -30px;
-  border: 3px solid #fff;
+  border: 3px solid var(--accent);
   border-radius: 50%;
   opacity: 0;
   animation: ring var(--t) ease-out infinite;
@@ -103,15 +101,12 @@
   left: 50%;
   bottom: 8%;
   padding: 8px 16px;
-  border: 1px solid rgb(255 255 255 / 0.25);
-  border-radius: 10px;
-  background: rgb(20 18 28 / 0.75);
-  color: #fff;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text);
   font: 600 16px/1 var(--font-sans), sans-serif;
   opacity: 0;
   transform: translateX(-50%);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   animation: key var(--t) ease-out infinite;
 }
 

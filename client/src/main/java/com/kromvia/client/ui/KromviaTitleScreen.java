@@ -144,10 +144,10 @@ public class KromviaTitleScreen extends KScreen {
 		int sx = width - SIDE_W - 10;
 		for (int i = 0; i < serverCount; i++) {
 			ServerData data = list.get(i);
-			addRenderableWidget(new KButton(sx, BAR + 26 + i * 24, SIDE_W - 24, 20, Component.literal("▶ " + data.name),
-					b -> ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(data.ip), data, false, null)));
+			addRenderableWidget(new KButton(sx, BAR + 26 + i * 24, SIDE_W - 24, 20, Component.literal(data.name),
+					b -> ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(data.ip), data, false, null)).icon("play", 0));
 			boolean asking = data.ip.equals(confirmRemove);
-			addRenderableWidget(new KButton(sx + SIDE_W - 20, BAR + 26 + i * 24, 20, 20, Component.literal(asking ? "?" : "✕"), b -> {
+			addRenderableWidget(new KButton(sx + SIDE_W - 20, BAR + 26 + i * 24, 20, 20, Component.literal(asking ? "?" : ""), b -> {
 				if (data.ip.equals(confirmRemove)) {
 					list.remove(data);
 					list.save();
@@ -157,14 +157,14 @@ public class KromviaTitleScreen extends KScreen {
 				}
 				clearWidgets();
 				init();
-			}, () -> data.ip.equals(confirmRemove)).flat());
+			}, () -> data.ip.equals(confirmRemove)).flat().icon(asking ? null : "close", 0));
 		}
 
 		List<String> worlds = recentWorlds(new File(minecraft.gameDirectory, "saves"), 3);
 		worldCount = worlds.size();
 		for (int i = 0; i < worldCount; i++) {
 			String id = worlds.get(i);
-			addRenderableWidget(new KButton(sx, worldsTop() + 14 + i * 24, SIDE_W, 20, Component.literal("▶ " + id), b -> openWorld(id)));
+			addRenderableWidget(new KButton(sx, worldsTop() + 14 + i * 24, SIDE_W, 20, Component.literal(id), b -> openWorld(id)).icon("play", 0));
 		}
 	}
 
@@ -189,7 +189,7 @@ public class KromviaTitleScreen extends KScreen {
 	@Override
 	protected void drawBackground(Gfx g, int mouseX, int mouseY, float delta) {
 		drawPanorama(g, delta);
-		g.fillGradient(0, height * 2 / 3, width, height, 0x000B0D11, 0xB00B0D11);
+		g.fillGradient(0, height * 2 / 3, width, height, 0x000C0A10, 0xB00C0A10);
 		UiStyle.glass(g, 6, 4, width - 12, BAR - 4, (BAR - 4) / 2F, UiStyle.GLASS, UiStyle.GLASS_RIM);
 	}
 
@@ -222,7 +222,7 @@ public class KromviaTitleScreen extends KScreen {
 		int px = PANEL_W + (width - PANEL_W) / 2;
 		int py2 = height - 34;
 		PlayerPreview.render(g, px - pw, py2 - ph, px + pw, py2, spin, (System.currentTimeMillis() % 1_000_000L) / 50F);
-		g.fill(px - pw / 2, py2 + 2, px + pw / 2, py2 + 3, 0x668B5CF6);
+		g.fill(px - pw / 2, py2 + 2, px + pw / 2, py2 + 3, 0x66CFB5FF);
 
 		g.drawString(font, "Kromvia 0.1 · Minecraft " + SharedConstants.getCurrentVersion().name(), 8, height - 12, UiStyle.MUTED, false);
 		String played = PlayTime.line();

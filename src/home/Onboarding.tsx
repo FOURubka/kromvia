@@ -2,13 +2,11 @@ import { useState } from "react";
 import { LANGUAGES, language, setLanguage, useI18n } from "../i18n";
 import type { MessageKey } from "../i18n/en";
 import { useLauncher } from "../lib/launcher";
-import type { ThemePref } from "../theme";
 import { Select } from "../ui/Select";
 import { Glyph } from "../ui/Glyph";
 import { requestNewInstance } from "./Home";
 
 const DONE_KEY = "kromvia.onboarded";
-const THEMES: ThemePref[] = ["system", "light", "dark"];
 
 export function needsOnboarding() {
   try {
@@ -27,12 +25,8 @@ function finish() {
 }
 
 export function Onboarding({
-  theme,
-  setTheme,
   onDone,
 }: {
-  theme: ThemePref;
-  setTheme: (t: ThemePref) => void;
   onDone: (go: "home" | "accounts" | "builds") => void;
 }) {
   const { t } = useI18n();
@@ -64,16 +58,6 @@ export function Onboarding({
               <div className="field">
                 <span>{t("settings.language")}</span>
                 <Select value={language} label={t("settings.language")} options={Object.entries(LANGUAGES).map(([value, label]) => ({ value, label }))} onChange={setLanguage} />
-              </div>
-              <div className="field">
-                <span>{t("settings.theme")}</span>
-                <div className="segmented">
-                  {THEMES.map((th) => (
-                    <button key={th} aria-pressed={theme === th} onClick={() => setTheme(th)}>
-                      {t(`settings.theme.${th}` as MessageKey)}
-                    </button>
-                  ))}
-                </div>
               </div>
             </>
           )}

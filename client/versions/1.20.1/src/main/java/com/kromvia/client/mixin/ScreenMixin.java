@@ -21,14 +21,14 @@ public class ScreenMixin {
 	@Inject(method = "renderDirtBackground", at = @At("HEAD"), cancellable = true)
 	private void kromvia$background(GuiGraphics g, CallbackInfo ci) {
 		Backgrounds.render(Gfx.of(g));
-		g.fill(0, 0, width, height, 0x780B0D11);
+		g.fill(0, 0, width, height, 0x780C0A10);
 		ci.cancel();
 	}
 
 	@Inject(method = "renderBackground", at = @At("HEAD"), cancellable = true)
 	private void kromvia$inWorld(GuiGraphics g, CallbackInfo ci) {
 		if (Minecraft.getInstance().level == null) return;
-		g.fill(0, 0, width, height, 0x780B0D11);
+		g.fill(0, 0, width, height, 0x780C0A10);
 		ci.cancel();
 	}
 }

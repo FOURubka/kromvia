@@ -12,26 +12,30 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 public final class UiStyle {
-	public static final int BG = 0xFF07080B;
-	public static final int PANEL = 0xF6090B0E;
-	public static final int CARD = 0xFF0F1216;
-	public static final int LINE = 0xFF1A1E25;
-	public static final int TOP = 0xFFB49CFF;
-	public static final int FRONT = 0xFF8B5CF6;
-	public static final int SIDE = 0xFF5B3FD6;
-	public static final int TEXT = 0xFFF4F5F7;
-	public static final int MUTED = 0xFF9AA1AD;
+	public static final int BG = 0xFF0C0A10;
+	public static final int PANEL = 0xF816131C;
+	public static final int CARD = 0xFF201C27;
+	public static final int LINE = 0xFF3A3445;
+	public static final int TOP = 0xFFDCC8FF;
+	public static final int FRONT = 0xFFCFB5FF;
+	public static final int SIDE = 0xFF4A2D86;
+	public static final int TEXT = 0xFFEDE6F3;
+	public static final int MUTED = 0xFFC4BCCF;
 
 	private static final Identifier LOGO = Identifier.fromNamespaceAndPath("kromvia", "logo");
 	private static boolean logoReady;
 
 	private UiStyle() {}
 
-	public static final int GLASS = 0x7A1A1922, GLASS_RIM = 0x26FFFFFF, GLASS_HOT = 0x24FFFFFF, INK = 0xFF0E1016;
+	public static final int GLASS = 0xFF2A2533, GLASS_RIM = 0x00FFFFFF, GLASS_HOT = 0x14FFFFFF, INK = 0xFF2B0F5C;
 
 	public static void button(Gfx g, int x, int y, int w, int h, boolean active, boolean lit) {
-		if (lit) glass(g, x, y, w, h, h / 2F, 0xF0FFFFFF, 0xFFFFFFFF);
-		else glass(g, x, y, w, h, h / 2F, active ? GLASS : 0x5A16151C, active ? GLASS_RIM : 0x12FFFFFF);
+		button(g, x, y, w, h, h / 2F, active, lit);
+	}
+
+	public static void button(Gfx g, float x, float y, float w, float h, float r, boolean active, boolean lit) {
+		int face = lit ? FRONT : active ? GLASS : 0xFF1D1A23;
+		round(g, x, y, x + w, y + h, r, face);
 	}
 
 	public static void glass(Gfx g, float x, float y, float w, float h, float r, int face, int rim) {
@@ -39,35 +43,76 @@ public final class UiStyle {
 	}
 
 	public static void glass(Gfx g, float x, float y, float w, float h, float r, int face, int rim, float alpha) {
-		Frost.draw(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), r, face, rim, alpha);
+		int solid = Math.max(face >>> 24, 0xE6) << 24 | face & 0xFFFFFF;
+		round(g, x, y, x + w, y + h, r, fade(solid, alpha));
 	}
 
 	public static void plain(Gfx g, float x, float y, float w, float h, float r, int face, int rim, float alpha) {
-		Frost.plain(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), r, face, rim, alpha);
+		if (alpha <= 0.004F) return;
+		if ((rim >>> 24) < 0x80) {
+			round(g, x, y, x + w, y + h, r, fade(face, alpha));
+			return;
+		}
+		round(g, x, y, x + w, y + h, r, fade(rim, alpha));
+		int a = face >>> 24;
+		int solid = 0xFF000000 | ARGB.srgbLerp(a / 255F, PANEL, face) & 0xFFFFFF;
+		round(g, x + 1.5F, y + 1.5F, x + w - 1.5F, y + h - 1.5F, Math.max(0, r - 1.5F), fade(solid, alpha));
 	}
 
 	public static void panel(Gfx g, int x, int y, int w, int h) {
-		glass(g, x, y, w, h, 12, 0xE0101014, 0x1EFFFFFF);
+		round(g, x, y, x + w, y + h, 24, PANEL);
+	}
+
+	public static float spring(float t) {
+		t = Mth.clamp(t, 0, 1);
+		return 1 - (float) (Math.exp(-6 * t) * Math.cos(9 * t));
 	}
 
 	private static float scale() {
 		return (float) (double) Minecraft.getInstance().getWindow().getGuiScale();
 	}
 
+	private static final Identifier CORNERS = Identifier.fromNamespaceAndPath("kromvia", "textures/gui/corners.png");
+	private static final int CORNER_MAX = 64;
+
 	public static void round(Gfx g, float x1, float y1, float x2, float y2, float r, int color) {
+		if ((color >>> 24) == 0) return;
 		float s = scale();
 		int X1 = Math.round(x1 * s), Y1 = Math.round(y1 * s), X2 = Math.round(x2 * s), Y2 = Math.round(y2 * s);
 		if (X2 <= X1 || Y2 <= Y1) return;
 		float R = Math.max(0, Math.min(r * s, Math.min(X2 - X1, Y2 - Y1) / 2F));
-		int alpha = color >>> 24, rgb = color & 0xFFFFFF;
 		g.pose().pushMatrix();
 		g.pose().scale(1 / s, 1 / s);
+		int c = Math.round(R);
+		if (c <= CORNER_MAX) corners(g, X1, Y1, X2, Y2, c, color);
+		else rows(g, X1, Y1, X2, Y2, R, color);
+		g.pose().popMatrix();
+	}
+
+	private static void corners(Gfx g, int X1, int Y1, int X2, int Y2, int c, int color) {
+		if (c == 0) {
+			g.fill(X1, Y1, X2, Y2, color);
+			return;
+		}
+		if (Y2 - c > Y1 + c) g.fill(X1, Y1 + c, X2, Y2 - c, color);
+		if (X2 - c > X1 + c) {
+			g.fill(X1 + c, Y1, X2 - c, Y1 + c, color);
+			g.fill(X1 + c, Y2 - c, X2 - c, Y2, color);
+		}
+		int u = c * (c - 1) / 2, w = CORNER_MAX * (CORNER_MAX + 1) / 2, h = CORNER_MAX * 4;
+		g.blit(CORNERS, X1, Y1, u, 0, c, c, c, c, w, h, color);
+		g.blit(CORNERS, X2 - c, Y1, u, CORNER_MAX, c, c, c, c, w, h, color);
+		g.blit(CORNERS, X1, Y2 - c, u, CORNER_MAX * 2, c, c, c, c, w, h, color);
+		g.blit(CORNERS, X2 - c, Y2 - c, u, CORNER_MAX * 3, c, c, c, c, w, h, color);
+	}
+
+	private static void rows(Gfx g, int X1, int Y1, int X2, int Y2, float R, int color) {
+		int alpha = color >>> 24, rgb = color & 0xFFFFFF;
 		int top = Y1 + (int) Math.ceil(R), bottom = Y2 - (int) Math.ceil(R);
 		if (bottom > top) g.fill(X1, top, X2, bottom, color);
 		else top = bottom = (Y1 + Y2) / 2;
 		for (int y = Y1; y < top; y++) row(g, X1, X2, y, Y1 + R - (y + 0.5F), R, alpha, rgb, color);
 		for (int y = bottom; y < Y2; y++) row(g, X1, X2, y, y + 0.5F - (Y2 - R), R, alpha, rgb, color);
-		g.pose().popMatrix();
 	}
 
 	private static void row(Gfx g, int X1, int X2, int y, float dy, float R, int alpha, int rgb, int color) {

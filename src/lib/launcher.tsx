@@ -253,6 +253,10 @@ function useLauncherState(onNeedAccount: () => void) {
   const name = account?.name ?? nick.trim();
 
   const current = instances.find((i) => i.id === selected) ?? instances[0];
+  const warmKey = current && `${current.id}|${current.mcVersion}|${current.loader?.kind}|${current.loader?.version}`;
+  useEffect(() => {
+    if (current) invoke("instance_prefetch", { id: current.id }).catch(() => {});
+  }, [warmKey]);
   const jobOf = (id: string): JobProgress | undefined => jobs[`launch-${id}`];
   const runOf = (id: string) => running.find((r) => r.instanceId === id);
 

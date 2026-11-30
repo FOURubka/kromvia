@@ -5,8 +5,6 @@
 }
 
 .card {
-  --b-side: rgb(0 0 0 / 0.3);
-  --side-h: 6px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 38%;
   align-items: stretch;
@@ -14,25 +12,44 @@
   overflow: hidden;
 }
 
-.card[data-tone="violet"] {
-  --b-face: #6a40e0;
-  --b-rim: #a78bfa;
+.card.card {
+  border-radius: 28px;
+  transition: border-radius var(--spring);
 }
 
-.card[data-tone="blue"] {
-  --b-face: #4f30b8;
-  --b-rim: #8f74f0;
+.card.card[data-tone="violet"] {
+  background: var(--accent-deep);
+  color: var(--on-accent-deep);
 }
 
-.card[data-tone="indigo"] {
-  --b-face: #3a2590;
-  --b-rim: #7a5fe0;
+.card.card[data-tone="blue"] {
+  background: #382660;
+  color: var(--on-accent-deep);
 }
 
-.card.card::before {
-  background:
-    linear-gradient(rgb(255 255 255 / 0.18) 0 2px, transparent 2px calc(100% - var(--side-h)), var(--b-side) calc(100% - var(--side-h))),
-    var(--b-face);
+.card.card[data-tone="indigo"] {
+  background: var(--accent-soft);
+  color: var(--on-accent-soft);
+}
+
+.card.card:nth-child(4n + 1) {
+  border-radius: 56px 28px 28px 28px;
+}
+
+.card.card:nth-child(4n + 2) {
+  border-radius: 28px 56px 28px 28px;
+}
+
+.card.card:nth-child(4n + 3) {
+  border-radius: 28px 28px 28px 56px;
+}
+
+.card.card:nth-child(4n) {
+  border-radius: 28px 28px 56px 28px;
+}
+
+.card.card:hover {
+  border-radius: 40px;
 }
 
 .text {
@@ -43,12 +60,14 @@
 }
 
 .text h3 {
-  font-size: clamp(20px, 2.2vw, 26px);
-  color: #fff;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 650;
+  color: inherit;
 }
 
 .text p {
-  color: rgb(255 255 255 / 0.85);
+  color: inherit;
+  opacity: 0.85;
   font-size: 15px;
 }
 
@@ -61,7 +80,7 @@
   object-fit: contain;
   object-position: bottom right;
   filter: drop-shadow(0 12px 20px rgb(0 0 0 / 0.35));
-  transition: transform 260ms var(--ease-out);
+  transition: transform var(--spring);
 }
 
 .card:hover .bee {

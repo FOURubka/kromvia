@@ -169,8 +169,8 @@ public final class Onboarding extends KScreen {
 	@Override
 	protected void drawBackground(Gfx g, int mouseX, int mouseY, float delta) {
 		drawPanorama(g, delta);
-		g.fill(0, 0, width, height, 0x400B0D11);
-		UiStyle.glass(g, px, py, pw, ph, 14, 0xA0101219, UiStyle.GLASS_RIM);
+		g.fill(0, 0, width, height, 0x400C0A10);
+		UiStyle.panel(g, px, py, pw, ph);
 	}
 
 	@Override
@@ -188,8 +188,8 @@ public final class Onboarding extends KScreen {
 		g.drawString(font, head[0], px + 20, py + 20, UiStyle.TEXT, false);
 		g.drawString(font, head[1], px + 20, py + 34, UiStyle.MUTED, false);
 		int bar = pw - 40, done = Math.round(bar * (page + 1) / (float) PAGES.length);
-		UiStyle.round(g, px + 20, py + ph - 44, px + 20 + bar, py + ph - 42, 1, 0x26FFFFFF);
-		UiStyle.round(g, px + 20, py + ph - 44, px + 20 + done, py + ph - 42, 1, UiStyle.TEXT);
+		UiStyle.round(g, px + 20, py + ph - 45, px + 20 + bar, py + ph - 41, 2, UiStyle.GLASS);
+		UiStyle.round(g, px + 20, py + ph - 45, px + 20 + done, py + ph - 41, 2, UiStyle.FRONT);
 		if (PAGES[page].equals("Visuals")) g.drawString(font, "Motion blur", px + 20, py + 64 + 36, UiStyle.MUTED, false);
 	}
 

@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Unbounded } from "next/font/google";
+import localFont from "next/font/local";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { getLang } from "@/lib/i18n";
 import "./globals.css";
 
-const sans = Manrope({ variable: "--font-sans", subsets: ["latin", "cyrillic"] });
-const display = Unbounded({ variable: "--font-display", subsets: ["latin", "cyrillic"], weight: ["500", "600", "700"] });
+const flex = localFont({ src: "./fonts/GoogleSansFlex.woff2", variable: "--font-flex", weight: "100 1000", display: "swap" });
+const cyr = localFont({ src: "./fonts/GoogleSans-Cyrillic.woff2", variable: "--font-cyr", weight: "400 700", display: "swap" });
+const nameSans = Manrope({ variable: "--font-name", subsets: ["latin", "cyrillic"] });
+const nameDisplay = Unbounded({ variable: "--font-name-display", subsets: ["latin", "cyrillic"], weight: ["500", "600", "700"] });
 
 const META = {
   en: {
@@ -36,7 +39,7 @@ export const viewport: Viewport = { themeColor: "#06050b", colorScheme: "dark" }
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
   return (
-    <html lang={lang} className={`${sans.variable} ${display.variable}`}>
+    <html lang={lang} className={`${flex.variable} ${cyr.variable} ${nameSans.variable} ${nameDisplay.variable}`}>
       <body>
         <Header lang={lang} />
         <main>{children}</main>

@@ -29,6 +29,15 @@ pub fn instance_create(name: String, mc_version: String, loader: Option<Loader>)
 }
 
 #[tauri::command]
+pub fn instance_prefetch(id: String) {
+    tauri::async_runtime::spawn(async move {
+        if let Err(e) = crate::engine::game::launch::prefetch(&id).await {
+            crate::engine::core::crashlog::write("prefetch", &format!("{id}: {e}"));
+        }
+    });
+}
+
+#[tauri::command]
 pub fn instance_metrics(id: String) -> Vec<crate::engine::metrics::Run> {
     crate::engine::metrics::list(&id)
 }

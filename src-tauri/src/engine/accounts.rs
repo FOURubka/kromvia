@@ -146,12 +146,22 @@ pub async fn session(id: &str) -> Result<Session, String> {
     let acc = if acc.expires_at > now() + EXPIRY_MARGIN {
         acc
     } else {
-        let ms = refresh_ms(&acc.refresh_token).await.map_err(|e| format!("{}: sign in again ({e})", acc.name))?;
+        let ms = match refresh_ms(&acc.refresh_token).await {
+            Ok(ms) => ms,
+            Err(_) if !http::reachable("login.microsoftonline.com").await => return Ok(offline_play(acc)),
+            Err(e) => return Err(format!("{}: sign in again ({e})", acc.name)),
+        };
         let fresh = minecraft_from_ms(ms).await?;
         save_account(fresh.clone(), false)?;
         fresh
     };
     Ok(Session { name: acc.name, uuid: acc.id, access_token: acc.access_token, xuid: acc.xuid, online: true, injector: None })
+}
+
+/// Without internet the account still plays singleplayer under its own name and UUID, so worlds keep its inventory.
+fn offline_play(acc: Account) -> Session {
+    crate::engine::core::crashlog::write("accounts", &format!("{}: no connection to the sign-in server, starting offline", acc.name));
+    Session { name: acc.name, uuid: acc.id, access_token: "0".into(), xuid: "0".into(), online: false, injector: None }
 }
 
 async fn ms_token(id: &str) -> Result<String, String> {
@@ -244,10 +254,11 @@ pub async fn login_elyby(username: &str, password: &str, totp: Option<&str>) -> 
 async fn ely_session(mut acc: Account) -> Result<Session, String> {
     let valid = ygg_post::<serde_json::Value>("validate", json!({ "accessToken": acc.access_token })).await.is_ok();
     if !valid {
-        let auth: YggAuth = ygg_post("refresh", json!({ "accessToken": acc.access_token, "clientToken": acc.client_token, "requestUser": true }))
-            .await
-            .map_err(|e| format!("{}: sign in again ({e})", acc.name))?
-            .ok_or("Ely.by sent an empty answer")?;
+        let auth: YggAuth = match ygg_post("refresh", json!({ "accessToken": acc.access_token, "clientToken": acc.client_token, "requestUser": true })).await {
+            Ok(auth) => auth.ok_or("Ely.by sent an empty answer")?,
+            Err(_) if !http::reachable("authserver.ely.by").await => return Ok(offline_play(acc)),
+            Err(e) => return Err(format!("{}: sign in again ({e})", acc.name)),
+        };
         acc.access_token = auth.access_token;
         if let Some(p) = auth.selected_profile {
             acc.name = p.name;

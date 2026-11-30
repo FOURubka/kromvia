@@ -19,6 +19,8 @@ public class KButton extends DrawnButton {
 	private boolean toggle;
 	private boolean primary;
 	private boolean plain;
+	private String icon;
+	private int iconColor;
 	private int clipTop = Integer.MIN_VALUE, clipBottom = Integer.MAX_VALUE;
 
 	public KButton(int x, int y, int w, int h, Component label, OnPress onPress, BooleanSupplier selected) {
@@ -47,6 +49,12 @@ public class KButton extends DrawnButton {
 
 	public KButton plain() {
 		plain = true;
+		return this;
+	}
+
+	public KButton icon(String name, int color) {
+		icon = name;
+		iconColor = color;
 		return this;
 	}
 
@@ -80,25 +88,27 @@ public class KButton extends DrawnButton {
 		float in = entrance();
 		if (in <= 0) return;
 		hover = Mth.lerp(0.35F, hover, isHoveredOrFocused() ? 1F : 0F);
-		press = Mth.lerp(0.15F, press, 0);
+		press = Mth.lerp(0.12F, press, 0);
+		float r = getHeight() / 2F * (1 - 0.55F * press);
 		g.pose().pushMatrix();
 		g.pose().translate((1 - in) * -24, 0);
-		if (plain) {
-			if (hover > 0.02F) UiStyle.plain(g, getX(), getY(), getWidth(), getHeight(), getHeight() / 2F, 0x20FFFFFF, 0x20FFFFFF, hover);
-		} else if (flat) {
-			if (hover > 0.02F) UiStyle.round(g, getX(), getY(), getX() + getWidth(), getY() + getHeight(), getHeight() / 2F, UiStyle.fade(0x22FFFFFF, hover));
+		int x2 = getX() + getWidth(), y2 = getY() + getHeight();
+		boolean lit = primary || selected.getAsBoolean() && !toggle;
+		int layer = lit ? 0x1F2B0F5C : 0x14FFFFFF;
+		if (plain || flat) {
+			if (hover > 0.02F) UiStyle.round(g, getX(), getY(), x2, y2, r, UiStyle.fade(0x14FFFFFF, hover));
 		} else if (toggle) {
 			boolean on = selected.getAsBoolean();
-			UiStyle.button(g, getX(), getY(), getWidth(), getHeight(), active, false);
-			if (hover > 0.02F) UiStyle.round(g, getX(), getY(), getX() + getWidth(), getY() + getHeight(), getHeight() / 2F, UiStyle.fade(0x14FFFFFF, hover));
-			int sw = 14, sh = 8, bx = getX() + getWidth() - sw - 8, by = getY() + (getHeight() - sh) / 2;
-			UiStyle.round(g, bx, by, bx + sw, by + sh, sh / 2F, on ? UiStyle.FRONT : 0x40FFFFFF);
-			UiStyle.round(g, on ? bx + sw - sh + 1 : bx + 1, by + 1, on ? bx + sw - 1 : bx + sh - 1, by + sh - 1, (sh - 2) / 2F, on ? UiStyle.TEXT : UiStyle.MUTED);
+			UiStyle.button(g, getX(), getY(), getWidth(), getHeight(), r, active, false);
+			if (hover > 0.02F) UiStyle.round(g, getX(), getY(), x2, y2, r, UiStyle.fade(layer, hover));
+			int sw = 16, sh = 10, bx = x2 - sw - 8, by = getY() + (getHeight() - sh) / 2;
+			UiStyle.round(g, bx, by, bx + sw, by + sh, sh / 2F, on ? UiStyle.FRONT : 0xFF3A3445);
+			UiStyle.round(g, on ? bx + sw - sh + 2 : bx + 2, by + 2, on ? bx + sw - 2 : bx + sh - 2, by + sh - 2, (sh - 4) / 2F, on ? UiStyle.INK : UiStyle.MUTED);
 		} else {
-			UiStyle.button(g, getX(), getY(), getWidth(), getHeight(), active, primary || selected.getAsBoolean());
-			if (hover > 0.02F && !primary) UiStyle.glass(g, getX(), getY(), getWidth(), getHeight(), getHeight() / 2F, UiStyle.GLASS_HOT, UiStyle.GLASS_RIM, hover);
+			UiStyle.button(g, getX(), getY(), getWidth(), getHeight(), r, active, lit);
+			if (hover > 0.02F) UiStyle.round(g, getX(), getY(), x2, y2, r, UiStyle.fade(layer, hover));
 		}
-		if (press > 0.02F) UiStyle.glass(g, getX(), getY(), getWidth(), getHeight(), getHeight() / 2F, 0x55B49CFF, UiStyle.GLASS_RIM, press);
+		if (press > 0.02F && !plain && !flat) UiStyle.round(g, getX(), getY(), x2, y2, r, UiStyle.fade(layer, press));
 		label(g);
 		g.pose().popMatrix();
 	}
@@ -110,6 +120,15 @@ public class KButton extends DrawnButton {
 	private void at(Gfx g, int bx, int by) {
 		net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
 		int color = !active ? UiStyle.MUTED : primary || selected.getAsBoolean() && !toggle && !flat ? UiStyle.INK : UiStyle.TEXT;
-		g.drawString(font, getMessage(), bx + (getWidth() - font.width(getMessage())) / 2, by + (getHeight() - 8) / 2, color, false);
+		int text = font.width(getMessage());
+		if (icon != null) {
+			int size = Math.min(getHeight() - 4, 10), gap = text > 0 ? 4 : 0;
+			int ix = bx + (getWidth() - size - gap - text) / 2;
+			Icons.draw(g, icon, ix, by + (getHeight() - size) / 2, size, iconColor == 0 ? color : iconColor);
+			if (text > 0) g.drawString(font, getMessage(), ix + size + gap, by + (getHeight() - 8) / 2, color, false);
+			return;
+		}
+		int tx = toggle ? bx + 10 : bx + (getWidth() - text) / 2;
+		g.drawString(font, getMessage(), tx, by + (getHeight() - 8) / 2, color, false);
 	}
 }

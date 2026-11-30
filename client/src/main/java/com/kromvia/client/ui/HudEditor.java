@@ -59,12 +59,12 @@ public class HudEditor extends KScreen {
 		this.mouseX = mouseX;
 		this.mouseY = mouseY;
 		boxes = Hud.layout(minecraft, width, height, true);
-		if (dragging != null && centredX) g.fill(width / 2, 0, width / 2 + 1, height, 0x998B5CF6);
-		if (dragging != null && centredY) g.fill(0, height / 2, width, height / 2 + 1, 0x998B5CF6);
+		if (dragging != null && centredX) g.fill(width / 2, 0, width / 2 + 1, height, 0x99CFB5FF);
+		if (dragging != null && centredY) g.fill(0, height / 2, width, height / 2 + 1, 0x99CFB5FF);
 		Hud.Box hover = dragging != null ? box(dragging) : at(mouseX, mouseY);
 		for (Hud.Box b : boxes) {
 			boolean hot = b == hover;
-			g.fill(b.x - 1, b.y - 1, b.x + b.w + 1, b.y + b.h + 1, hot ? 0x448B5CF6 : 0x22FFFFFF);
+			g.fill(b.x - 1, b.y - 1, b.x + b.w + 1, b.y + b.h + 1, hot ? 0x44CFB5FF : 0x22FFFFFF);
 			int edge = hot ? UiStyle.FRONT : 0x66FFFFFF;
 			g.fill(b.x - 1, b.y - 1, b.x + b.w + 1, b.y, edge);
 			g.fill(b.x - 1, b.y + b.h, b.x + b.w + 1, b.y + b.h + 1, edge);

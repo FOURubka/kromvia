@@ -31,9 +31,17 @@ export function CrashHelp({ inst, crash }: { inst: Instance; crash: Crash }) {
       () => {},
     );
   }, [inst.id]);
-  const disable = (file: string) =>
+  const [culprit, setCulprit] = useState<string | null>(null);
+  useEffect(() => {
+    if (crash.cause !== "brokenMod" || !crash.detail) return;
+    invoke<string | null>("content_mod_file", { instanceId: inst.id, modId: crash.detail }).then(setCulprit, () => {});
+  }, [inst.id, crash.cause, crash.detail]);
+  const disable = (file: string, play = false) =>
     invoke("content_set_enabled", { instanceId: inst.id, file, enabled: false }).then(
-      () => setOff((o) => [...o, file]),
+      () => {
+        setOff((o) => [...o, file]);
+        if (play) l.play(inst);
+      },
       (e) => setError(String(e)),
     );
   const openMods = () => invoke("instance_open_folder", { instanceId: inst.id, folder: "mods" }).catch((e) => setError(String(e)));
@@ -64,6 +72,16 @@ export function CrashHelp({ inst, crash }: { inst: Instance; crash: Crash }) {
             )}
           </div>
         ))}
+        {culprit && !off.includes(culprit) && (
+          <button className="btn" onClick={() => disable(culprit, true)}>
+            <Glyph name="player-play" /> {t("crash.disablePlay", { file: culprit })}
+          </button>
+        )}
+        {(fixed || off.length > 0) && (
+          <button className="btn" onClick={() => l.play(inst)}>
+            <Glyph name="player-play" /> {t("crash.playAgain")}
+          </button>
+        )}
         {!fixed && crash.cause === "outOfMemory" && (inst.memoryMb ?? 0) < MAX_MB && (
           <button className="btn" onClick={() => fix(updateInstance(inst, { memoryMb: more }))}>
             <Glyph name="bolt" /> {t("crash.moreMemory", { mb: more })}

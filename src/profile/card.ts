@@ -3,8 +3,8 @@ export const EFFECTS = ["none", "stars", "snow", "embers", "rain"] as const;
 export const PLATES = ["none", "aurora", "nether", "end", "ocean", "forest", "gold", "sunset", "frost"] as const;
 export const FONTS = ["default", "display", "mono", "pixel", "arcade", "comic", "script", "tech", "retro", "spooky", "slab", "heavy", "round", "hand"] as const;
 export const FONT_FAMILY: Record<(typeof FONTS)[number], string> = {
-  default: "var(--font-sans)",
-  display: "var(--font-display)",
+  default: "var(--font-name)",
+  display: "var(--font-name-display)",
   mono: "var(--font-mono)",
   pixel: '"Pixelify Sans", sans-serif',
   arcade: '"Press Start 2P", monospace',

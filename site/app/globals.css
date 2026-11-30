@@ -1,20 +1,46 @@
 :root {
-  --bg: #06050b;
-  --surface: #100e19;
-  --surface-2: #1a1726;
-  --border: #4a4168;
-  --text: #f3f1fa;
-  --text-muted: #c3bdd6;
-  --text-dim: #8d86a6;
-  --accent: #8b5cf6;
-  --accent-hover: #a78bfa;
-  --accent-deep: #3b1f86;
+  --bg: #0c0a10;
+  --surface: #16131c;
+  --surface-2: #201c27;
+  --surface-3: #2a2533;
+  --surface-4: #352f3f;
+  --border: #3a3445;
+  --text: #ede6f3;
+  --text-muted: #c4bccf;
+  --text-dim: #948c9f;
+  --accent: #cfb5ff;
+  --accent-hover: #dcc8ff;
+  --accent-text: #2b0f5c;
+  --accent-deep: #4a2d86;
+  --on-accent-deep: #ebdcff;
+  --accent-soft: #2e2541;
+  --on-accent-soft: #e2d4fb;
   --accent-2: #1f63d6;
   --accent-grad: linear-gradient(var(--accent), var(--accent));
+  --logo: #8b5cf6;
   --top: #c9b5ff;
   --side: #2f55c8;
-  --bevel-top: rgb(255 255 255 / 0.07);
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --bevel-top: transparent;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --motion-standard: cubic-bezier(0.2, 0, 0, 1);
+  --spring-fast: 0.35s cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --spring: 0.5s cubic-bezier(0.38, 1.21, 0.22, 1);
+  --spring-slow: 0.65s cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --fade-fast: 0.15s cubic-bezier(0.31, 0.94, 0.34, 1);
+  --fade: 0.2s cubic-bezier(0.34, 0.8, 0.34, 1);
+  --fade-slow: 0.3s cubic-bezier(0.34, 0.88, 0.34, 1);
+  --exit: 0.16s cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-out: var(--motion-standard);
+
+  --font-sans: var(--font-flex), var(--font-cyr), system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --shape-circle: polygon(50.00% 0.00%, 54.36% 0.19%, 58.68% 0.76%, 62.94% 1.70%, 67.10% 3.02%, 71.13% 4.68%, 75.00% 6.70%, 78.68% 9.04%, 82.14% 11.70%, 85.36% 14.64%, 88.30% 17.86%, 90.96% 21.32%, 93.30% 25.00%, 95.32% 28.87%, 96.98% 32.90%, 98.30% 37.06%, 99.24% 41.32%, 99.81% 45.64%, 100.00% 50.00%, 99.81% 54.36%, 99.24% 58.68%, 98.30% 62.94%, 96.98% 67.10%, 95.32% 71.13%, 93.30% 75.00%, 90.96% 78.68%, 88.30% 82.14%, 85.36% 85.36%, 82.14% 88.30%, 78.68% 90.96%, 75.00% 93.30%, 71.13% 95.32%, 67.10% 96.98%, 62.94% 98.30%, 58.68% 99.24%, 54.36% 99.81%, 50.00% 100.00%, 45.64% 99.81%, 41.32% 99.24%, 37.06% 98.30%, 32.90% 96.98%, 28.87% 95.32%, 25.00% 93.30%, 21.32% 90.96%, 17.86% 88.30%, 14.64% 85.36%, 11.70% 82.14%, 9.04% 78.68%, 6.70% 75.00%, 4.68% 71.13%, 3.02% 67.10%, 1.70% 62.94%, 0.76% 58.68%, 0.19% 54.36%, 0.00% 50.00%, 0.19% 45.64%, 0.76% 41.32%, 1.70% 37.06%, 3.02% 32.90%, 4.68% 28.87%, 6.70% 25.00%, 9.04% 21.32%, 11.70% 17.86%, 14.64% 14.64%, 17.86% 11.70%, 21.32% 9.04%, 25.00% 6.70%, 28.87% 4.68%, 32.90% 3.02%, 37.06% 1.70%, 41.32% 0.76%, 45.64% 0.19%);
+  --shape-cookie: polygon(50.00% 0.00%, 54.30% 0.85%, 58.29% 2.98%, 61.95% 5.41%, 65.56% 7.24%, 69.51% 8.17%, 73.88% 8.65%, 78.30% 9.58%, 82.14% 11.70%, 84.89% 15.11%, 86.58% 19.31%, 87.81% 23.52%, 89.40% 27.25%, 91.83% 30.49%, 94.87% 33.67%, 97.66% 37.23%, 99.24% 41.32%, 99.15% 45.70%, 97.75% 50.00%, 95.98% 54.02%, 94.81% 57.90%, 94.59% 61.95%, 94.87% 66.33%, 94.72% 70.85%, 93.30% 75.00%, 90.42% 78.30%, 86.58% 80.69%, 82.64% 82.64%, 79.25% 84.86%, 76.48% 87.81%, 73.88% 91.35%, 70.85% 94.72%, 67.10% 96.98%, 62.77% 97.66%, 58.29% 97.02%, 54.02% 95.98%, 50.00% 95.50%, 45.98% 95.98%, 41.71% 97.02%, 37.23% 97.66%, 32.90% 96.98%, 29.15% 94.72%, 26.12% 91.35%, 23.52% 87.81%, 20.75% 84.86%, 17.36% 82.64%, 13.42% 80.69%, 9.58% 78.30%, 6.70% 75.00%, 5.28% 70.85%, 5.13% 66.33%, 5.41% 61.95%, 5.19% 57.90%, 4.02% 54.02%, 2.25% 50.00%, 0.85% 45.70%, 0.76% 41.32%, 2.34% 37.23%, 5.13% 33.67%, 8.17% 30.49%, 10.60% 27.25%, 12.19% 23.52%, 13.42% 19.31%, 15.11% 15.11%, 17.86% 11.70%, 21.70% 9.58%, 26.13% 8.65%, 30.49% 8.17%, 34.44% 7.24%, 38.05% 5.41%, 41.71% 2.98%, 45.70% 0.85%);
   --wrap: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
   color-scheme: dark;
@@ -33,7 +59,8 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
   font-size: 16px;
   line-height: 1.55;
   color: var(--text);
@@ -55,12 +82,19 @@ img {
 h1,
 h2,
 h3 {
-  font-family: var(--font-sans), sans-serif;
-  font-weight: 800;
+  font-family: var(--font-sans);
+  font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.04;
   margin: 0;
   text-wrap: balance;
+}
+
+:where(h1, h2) > em {
+  font-style: normal;
+  font-weight: 800;
+  font-variation-settings: "ROND" 100;
+  color: var(--accent);
 }
 
 p {
@@ -69,13 +103,13 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-hover);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-text);
 }
 
 .wrap {
@@ -93,159 +127,125 @@ p {
   color: var(--text-dim);
 }
 
-.block,
-.btn,
-.field,
-.chip {
-  --n: 5px;
-  --step: polygon(
-    var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n),
-    100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%,
-    var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)), 0 var(--n), var(--n) var(--n)
-  );
-  clip-path: var(--step);
-}
-
 .block {
-  --b-face: var(--surface);
-  --b-rim: var(--border);
-  --b-side: rgb(0 0 0 / 0.35);
-  --side-h: 4px;
-  position: relative;
-  isolation: isolate;
-  background: var(--b-rim);
-}
-
-.block::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  background: linear-gradient(var(--bevel-top) 0 2px, var(--b-face) 2px calc(100% - var(--side-h)), var(--b-side) calc(100% - var(--side-h)));
-  clip-path: var(--step);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
 }
 
 .block.glass {
-  --b-face: rgb(16 14 25 / 0.82);
-  --b-rim: rgb(201 181 255 / 0.18);
-}
-
-.block.glass::before {
-  backdrop-filter: blur(14px);
+  background: var(--surface);
 }
 
 a.block,
 button.block {
-  transition: filter 160ms var(--ease-out), transform 160ms var(--ease-out);
+  transition:
+    background var(--fade),
+    border-radius var(--spring-fast);
 }
 
 a.block:hover,
 button.block:hover {
-  --b-face: var(--surface-2);
-  --b-rim: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--surface-2);
+}
+
+a.block:active,
+button.block:active {
+  border-radius: var(--radius-lg);
 }
 
 .btn {
-  --n: 4px;
-  --side-h: 4px;
-  --b-rim: var(--accent-hover);
-  --b-top: rgb(255 255 255 / 0.35);
-  --b-side: var(--accent-deep);
-  --b-fill: var(--accent-grad);
-  position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px 13px;
+  min-height: 44px;
+  padding: 10px 22px;
   border: 0;
-  background: var(--b-rim);
-  color: #fff;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
   font: inherit;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
+  font-variation-settings: "ROND" 100;
   cursor: pointer;
   white-space: nowrap;
-  transition: filter 140ms var(--ease-out);
-}
-
-.btn::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  background:
-    linear-gradient(var(--b-top) 0 1px, transparent 1px calc(100% - var(--side-h)), var(--b-side) calc(100% - var(--side-h))),
-    var(--b-fill);
-  clip-path: var(--step);
+  transition:
+    border-radius var(--spring-fast),
+    background var(--fade);
 }
 
 .btn:hover {
-  filter: brightness(1.12);
+  background: color-mix(in srgb, var(--accent-text) 8%, var(--accent));
 }
 
 .btn:active {
-  --side-h: 1px;
-  padding: 12px 18px 11px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent-text) 12%, var(--accent));
 }
 
 .btn.ghost {
-  --b-fill: var(--surface-2);
-  --b-rim: color-mix(in srgb, var(--text) 22%, var(--surface-2));
-  --b-top: rgb(255 255 255 / 0.08);
-  --b-side: rgb(0 0 0 / 0.45);
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.btn.ghost:hover {
+  background: color-mix(in srgb, var(--text) 8%, var(--surface-3));
+}
+
+.btn.ghost:active {
+  background: color-mix(in srgb, var(--text) 12%, var(--surface-3));
 }
 
 .btn.big {
-  --n: 6px;
-  --side-h: 6px;
-  padding: 16px 30px 22px;
-  font-family: var(--font-sans), sans-serif;
-  font-size: clamp(17px, 2vw, 22px);
-  font-weight: 600;
+  min-height: 56px;
+  padding: 16px 32px;
+  font-size: clamp(17px, 2vw, 20px);
 }
 
 .btn.big:active {
-  --side-h: 2px;
-  padding: 20px 30px 18px;
+  border-radius: var(--radius-lg);
 }
 
 .btn[aria-disabled="true"] {
   cursor: default;
-  filter: saturate(0.4) brightness(0.8);
+  opacity: 0.38;
 }
 
 .field {
-  --n: 2px;
   display: block;
   width: 100%;
-  padding: 10px 12px;
-  border: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--border);
   color: var(--text);
   font: inherit;
   font-size: 15px;
+  transition: border-color var(--fade);
+}
+
+.field:focus {
+  border-color: var(--accent);
+  outline: none;
 }
 
 .chip {
-  --n: 2px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--border);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-3);
   color: var(--text-muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
+  font-variation-settings: "ROND" 100;
 }
 
 .chip.on {
-  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
-  box-shadow: inset 0 0 0 1px var(--accent);
-  color: #fff;
+  background: var(--accent-soft);
+  color: var(--on-accent-soft);
 }
 
 .section {
@@ -266,7 +266,7 @@ button.block:hover {
 }
 
 .section-head h2 {
-  font-size: clamp(30px, 4.4vw, 48px);
+  font-size: clamp(32px, 4.6vw, 56px);
 }
 
 .section-head p {
@@ -279,7 +279,9 @@ button.block:hover {
 }
 
 .page-head h1 {
-  font-size: clamp(36px, 6vw, 64px);
+  font-size: clamp(40px, 6.4vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
 }
 
 .page-head p {
@@ -290,6 +292,12 @@ button.block:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --spring-fast: 0s linear;
+    --spring: 0s linear;
+    --spring-slow: 0s linear;
+  }
+
   *,
   *::before,
   *::after {
@@ -324,104 +332,10 @@ button.block:hover {
 }
 
 .prose a {
-  color: var(--accent-hover);
+  color: var(--accent);
   text-decoration: underline;
 }
 
 .prose b {
   color: var(--text);
-}
-
-.block,
-.btn,
-.field,
-.chip,
-.block::before,
-.btn::before {
-  clip-path: none;
-}
-
-.block {
-  --side-h: 0px;
-  border-radius: 20px;
-}
-
-.block::before {
-  border-radius: 19px;
-}
-
-.field {
-  border-radius: 12px;
-}
-
-.chip {
-  border-radius: 999px;
-}
-
-.btn {
-  --b-face: color-mix(in srgb, var(--accent) 74%, transparent);
-  --b-rim: color-mix(in srgb, #fff 34%, var(--accent));
-  --b-top: rgb(255 255 255 / 0.3);
-  --b-fill: none;
-  border-radius: 999px;
-  padding: 11px 20px;
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
-  transition: filter 140ms var(--ease-out), transform 140ms var(--ease-out);
-}
-
-.btn::before {
-  border-radius: 999px;
-  background: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 55%), var(--b-face);
-  box-shadow: inset 0 1px 0 var(--b-top), inset 0 -1px 0 rgb(0 0 0 / 0.18);
-}
-
-.btn:active,
-.btn.big:active {
-  transform: scale(0.97);
-  padding: 11px 20px;
-}
-
-.btn.big,
-.btn.big:active {
-  padding: 16px 32px;
-}
-
-.btn.ghost {
-  --b-face: rgb(255 255 255 / 0.04);
-  --b-rim: rgb(255 255 255 / 0.22);
-  --b-top: rgb(255 255 255 / 0.28);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
-}
-
-.btn.ghost::before {
-  background:
-    radial-gradient(120% 90% at 50% -20%, rgb(255 255 255 / 0.16), transparent 60%),
-    var(--b-face);
-}
-
-.btn {
-  background: transparent;
-  border: 1px solid var(--b-rim);
-}
-
-.btn::before {
-  inset: 0;
-}
-
-.block {
-  --b-face: rgb(20 18 28 / 0.58);
-  --b-rim: rgb(255 255 255 / 0.09);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-}
-
-.block::before {
-  background: var(--b-face);
-}
-
-a.block:hover,
-button.block:hover {
-  --b-face: rgb(32 29 44 / 0.66);
-  --b-rim: rgb(255 255 255 / 0.16);
 }

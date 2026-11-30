@@ -2,15 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { Icon, type IconName } from "@launcher/ui/Icon";
-import { Glyph } from "./Glyph";
+import { Glyph, type GlyphName } from "./Glyph";
 import { Player3D } from "./Player3D";
 import s from "./LauncherMock.module.css";
 
 const W = 960;
 const H = 600;
 
-const RAIL: IconName[] = ["home", "library", "content", "wardrobe", "rooms", "friends", "profile", "settings"];
+const RAIL: GlyphName[] = ["home", "grid", "package", "shirt", "rooms", "users", "user", "settings"];
 
 const SERVERS = [
   { name: "My SMP", online: "12", hue: 270 },
@@ -115,7 +114,7 @@ export function LauncherMock() {
             <img src="/logo-mark.svg" alt="" width={26} height={26} className={s.railLogo} />
             {RAIL.map((name, i) => (
               <span key={name} className={i === 0 ? s.railOn : s.railItem}>
-                <Icon name={name} size={16} />
+                <Glyph name={name} size={16} />
               </span>
             ))}
           </nav>
@@ -131,7 +130,7 @@ export function LauncherMock() {
                 </span>
               ))}
               <span className={s.plus}>
-                <Icon name="plus" size={10} />
+                <Glyph name="plus" size={12} />
               </span>
             </div>
 
@@ -162,7 +161,7 @@ export function LauncherMock() {
                     {it.name}
                     <em>{it.meta}</em>
                   </span>
-                  <Icon name="play" size={12} />
+                  <Glyph name="play" size={14} />
                 </div>
               ))}
             </div>
@@ -179,7 +178,7 @@ export function LauncherMock() {
               <span className={s.label}>Rooms</span>
               <p>Play your singleplayer world with friends. No server, no port forwarding.</p>
               <span className={`btn ghost ${s.sideBtn}`}>
-                <Icon name="rooms" size={10} /> Open rooms
+                <Glyph name="rooms" size={12} /> Open rooms
               </span>
             </div>
             <div className={`block ${s.side}`}>

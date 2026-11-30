@@ -23,14 +23,14 @@ public class ScreenMixin {
 	private void kromvia$background(int offset, CallbackInfo ci) {
 		PoseStack g = new PoseStack();
 		Backgrounds.render(Gfx.of(g));
-		GuiComponent.fill(g, 0, 0, width, height, 0x780B0D11);
+		GuiComponent.fill(g, 0, 0, width, height, 0x780C0A10);
 		ci.cancel();
 	}
 
 	@Inject(method = "renderBackground", at = @At("HEAD"), cancellable = true)
 	private void kromvia$inWorld(PoseStack g, CallbackInfo ci) {
 		if (Minecraft.getInstance().level == null) return;
-		GuiComponent.fill(g, 0, 0, width, height, 0x780B0D11);
+		GuiComponent.fill(g, 0, 0, width, height, 0x780C0A10);
 		ci.cancel();
 	}
 }

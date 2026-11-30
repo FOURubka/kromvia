@@ -11,8 +11,8 @@ import net.minecraft.client.gui.Font;
 public final class Notes {
 	private static final int W = 168, PAD = 6, GAP = 4, MAX = 4, LINE = 10, BTN_H = 14;
 	private static final long LIFE = 6_000, LIFE_ACTION = 14_000, SLIDE = 220;
-	private static final int BG = 0xF20B0A12, EDGE = 0xFF2A2340, VIOLET = 0xFF8B5CF6, VIOLET_HI = 0xFFA78BFA;
-	private static final int TEXT = 0xFFE6E1F5, DIM = 0xFF8E86A8, BTN = 0xFF1C1830, BTN_HI = 0xFF2A2446;
+	private static final int BG = 0xF8201C27, VIOLET = UiStyle.FRONT, VIOLET_HI = UiStyle.TOP;
+	private static final int TEXT = UiStyle.TEXT, DIM = 0xFF948C9F, BTN = 0xFF2A2533, BTN_HI = 0xFF352F3F;
 	private static final String[] K = {"X..X", "X.X.", "XX..", "X.X.", "X..X"};
 
 	public static final class Button {
@@ -96,11 +96,7 @@ public final class Notes {
 
 	private static void draw(Gfx g, Font font, Note n, List<String> lines, boolean hover, double[] m) {
 		int x = n.x, y = n.y, h = n.h;
-		g.fill(x, y, x + W, y + h, BG);
-		g.fill(x, y, x + W, y + 1, EDGE);
-		g.fill(x, y + h - 1, x + W, y + h, EDGE);
-		g.fill(x + W - 1, y, x + W, y + h, EDGE);
-		g.fill(x, y, x + 2, y + h, hover ? VIOLET_HI : VIOLET);
+		UiStyle.round(g, x, y, x + W, y + h, 12, hover ? 0xF82A2533 : BG);
 		for (int r = 0; r < K.length; r++) {
 			for (int c = 0; c < K[r].length(); c++) {
 				if (K[r].charAt(c) == 'X') g.fill(x + PAD + c * 2, y + PAD + 1 + r * 2, x + PAD + c * 2 + 2, y + PAD + 3 + r * 2, VIOLET);
@@ -121,14 +117,14 @@ public final class Notes {
 				b.y = by;
 				boolean over = m != null && m[0] >= bx && m[0] < bx + b.w && m[1] >= by && m[1] < by + BTN_H;
 				int fill = b.main ? (over ? VIOLET_HI : VIOLET) : (over ? BTN_HI : BTN);
-				g.fill(bx, by, bx + b.w, by + BTN_H, fill);
-				g.drawString(font, b.label, bx + 6, by + 3, b.main ? 0xFF0B0A12 : TEXT, false);
+				UiStyle.round(g, bx, by, bx + b.w, by + BTN_H, BTN_H / 2F, fill);
+				g.drawString(font, b.label, bx + 6, by + 3, b.main ? UiStyle.INK : TEXT, false);
 				bx += b.w + 4;
 			}
 		}
 		long life = n.life();
 		int bar = n.closing ? 0 : Math.round((W - 2) * (1 - Math.min(1, n.shown / (float) life)));
-		g.fill(x + 2, y + h - 2, x + 2 + bar, y + h - 1, hover ? VIOLET_HI : 0xFF4C3A86);
+		g.fill(x + 2, y + h - 2, x + 2 + bar, y + h - 1, hover ? VIOLET_HI : UiStyle.SIDE);
 	}
 
 	public static boolean click(Minecraft mc) {

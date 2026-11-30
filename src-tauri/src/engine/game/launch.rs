@@ -616,8 +616,20 @@ async fn authlib_injector(job: &Arc<Job>) -> Result<PathBuf, String> {
     Ok(dest)
 }
 
+/// Held while game files, Java and the loader are installed, so a background prefetch and a launch never write the same files at once.
+static RESOLVE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// Downloads what the instance needs to start, in the background, so Play does not wait for it later.
+pub async fn prefetch(id: &str) -> Result<(), String> {
+    let inst = instances::get(id)?;
+    let Ok(guard) = RESOLVE.try_lock() else { return Ok(()) };
+    drop(guard);
+    resolve(&inst, &Arc::new(Job::detached("prefetch"))).await.map(|_| ())
+}
+
 async fn resolve(inst: &Instance, job: &Arc<Job>) -> Result<(VersionJson, PathBuf, PathBuf), String> {
     job.progress("resolve", 0, None);
+    let _guard = RESOLVE.lock().await;
     let mut vanilla = install::vanilla_json(&inst.mc_version, job).await?;
     if cfg!(target_os = "macos") && std::env::consts::ARCH == "aarch64" {
         vanilla.libraries = super::version::swap_lwjgl2(std::mem::take(&mut vanilla.libraries));

@@ -552,6 +552,12 @@
   "text": "Press Z to mark the block you look at. Your party and clanmates on the same server see the mark, except on PvP servers where it is off."
  },
  {
+  "id": "performance",
+  "name": "Performance",
+  "cat": "Utility & visuals",
+  "text": "Client-side speedups. Reuse HUD redraws the HUD at the refresh rate you pick and repeats it in between, so it costs less every frame."
+ },
+ {
   "id": "ping",
   "name": "Ping",
   "cat": "HUD",
@@ -568,6 +574,12 @@
   "name": "Potion Effects",
   "cat": "PvP",
   "text": "Lists your active potion effects with time left."
+ },
+ {
+  "id": "profile-card",
+  "name": "Profile Card",
+  "cat": "Utility & visuals",
+  "text": "Sneak and right-click a player to open their Kromvia profile."
  },
  {
   "id": "reach",

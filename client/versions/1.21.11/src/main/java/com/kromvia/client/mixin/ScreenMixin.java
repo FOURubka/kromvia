@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ScreenMixin {
 	@Inject(method = "renderMenuBackground(Lnet/minecraft/client/gui/GuiGraphics;IIII)V", at = @At("HEAD"), cancellable = true)
 	private void kromvia$background(GuiGraphics g, int x, int y, int w, int h, CallbackInfo ci) {
-		g.fill(x, y, x + w, y + h, 0x780B0D11);
+		g.fill(x, y, x + w, y + h, 0x780C0A10);
 		ci.cancel();
 	}
 

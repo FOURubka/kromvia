@@ -9,7 +9,7 @@ import s from "./home.module.css";
 
 const T = {
   en: {
-    title: "Minecraft launcher with its own built-in client",
+    title: ["Minecraft launcher with its own ", "built-in client"],
     lede: "Install it, pick a version and press Play. The HUD, zoom, keystrokes and cosmetics are already in the game on Right Shift, so there are no mods to hunt for.",
     launch: "Launch your world", downloadFor: (os: string) => `Download for ${os}`, features: "See features",
     menuTitle: "Everything opens with Right Shift",
@@ -23,7 +23,7 @@ const T = {
     shotAlt: "The Instances page of the Kromvia launcher with a list of installed mods",
   },
   uk: {
-    title: "Лаунчер Minecraft з власним вбудованим клієнтом",
+    title: ["Лаунчер Minecraft з власним ", "вбудованим клієнтом"],
     lede: "Встанови, вибери версію й натисни «Грати». HUD, зум, keystrokes і косметика вже в грі на Right Shift, тож моди шукати не треба.",
     launch: "Запустити свій світ", downloadFor: (os: string) => `Завантажити для ${os}`, features: "Усі можливості",
     menuTitle: "Усе відкривається на Right Shift",
@@ -48,7 +48,10 @@ export default async function Home() {
       <section className={s.hero}>
         <div className={`wrap ${s.heroGrid}`}>
           <div className={s.heroText}>
-            <h1 className={s.title}>{t.title}</h1>
+            <h1 className={s.title}>
+              {t.title[0]}
+              <em>{t.title[1]}</em>
+            </h1>
             <p className={s.lede}>{t.lede}</p>
             <div className={s.actions}>
               <Link href="/download" className="btn big">
@@ -72,8 +75,8 @@ export default async function Home() {
             <p>{t.menuText}</p>
           </div>
           <div className={s.shots}>
-            <img src="/shots/client-title.webp" alt="" width={1672} height={940} loading="lazy" className={s.shot} />
-            <img src="/shots/client-menu.webp" alt="" width={1680} height={850} loading="lazy" className={s.shot} />
+            <img src="/shots/client-title.webp" alt="" width={1680} height={1018} loading="lazy" className={s.shot} />
+            <img src="/shots/client-menu.webp" alt="" width={1380} height={740} loading="lazy" className={s.shot} />
           </div>
           <BeeCards cards={CLIENT} />
         </div>

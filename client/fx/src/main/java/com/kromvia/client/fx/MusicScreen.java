@@ -122,7 +122,7 @@ final class MusicScreen extends KScreen {
 		button(g, mouseX, mouseY, mid - 42, cy + 4, 16, "previous", 0, null, () -> Media.send("previous", null));
 		boolean overPlay = mouseX >= mid - 14 && mouseX < mid + 14 && mouseY >= cy - 4 && mouseY < cy + 24;
 		circle(g, mid, cy + 10, 14, overPlay ? UiStyle.TOP : UiStyle.TEXT);
-		Icons.draw(g, t.playing() ? "pause" : "play", mid - 8, cy + 2, 16, 0xFF0B0D11);
+		Icons.draw(g, t.playing() ? "pause" : "play", mid - 8, cy + 2, 16, 0xFF0C0A10);
 		hits.add(new Hit(mid - 14, cy - 4, 28, 28, () -> {
 			Media.local(t.with(!t.playing(), t.now(), t.shuffle(), repeat));
 			Media.send("play_pause", null);

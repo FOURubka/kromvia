@@ -28,7 +28,6 @@ import { UiEditor, useUiProfile } from "./settings/UiEditor";
 import { HotkeyHelp, needsOnboarding, Onboarding } from "./home/Onboarding";
 import { Intro } from "./home/Intro";
 import { Wardrobe } from "./skins/Wardrobe";
-import { useTheme, type ThemePref } from "./theme";
 import { Glyph, type GlyphName } from "./ui/Glyph";
 import { Recover } from "./ui/Recover";
 import { MiniPlayer, miniPlayerOn, setMiniPlayerOn } from "./ui/MiniPlayer";
@@ -48,7 +47,6 @@ const ICONS: Record<Page, GlyphName> = {
   notes: "bell",
   settings: "settings",
 };
-const THEMES: ThemePref[] = ["system", "light", "dark"];
 const HIDEABLE = PAGES.filter((p) => p !== "home" && p !== "settings");
 
 function App() {
@@ -87,7 +85,6 @@ function App() {
   }, []);
   const [palette, setPalette] = useState(false);
   const [contentTab, setContentTab] = useState<Kind>("mod");
-  const [theme, setTheme] = useTheme();
   const background = useAppearance();
   const [intro, setIntro] = useState(needsOnboarding);
   const [onboarding, setOnboarding] = useState(needsOnboarding);
@@ -166,7 +163,7 @@ function App() {
                   aria-current={page === p ? "page" : undefined}
                   onClick={() => setPage(p)}
                 >
-                  <Glyph name={ICONS[p]} size={19} />
+                  <Glyph name={ICONS[p]} size={20} filled={page === p} />
                   <span className="rail-label">{t(`nav.${p}` as MessageKey)}</span>
                   {p === "friends" && <UnreadBadge />}
                   {p === "settings" && <UpdateBadge />}
@@ -197,7 +194,7 @@ function App() {
                 {page === "skins" && <Wardrobe />}
                 {page === "accounts" && <Accounts />}
                 {page === "notes" && <Notes onPage={(p) => PAGES.includes(p as Page) && setPage(p as Page)} />}
-                {page === "settings" && <Settings theme={theme} setTheme={setTheme} />}
+                {page === "settings" && <Settings />}
               </Recover>
             </div>
           </main>
@@ -205,8 +202,6 @@ function App() {
         {intro && <Intro onDone={() => setIntro(false)} />}
         {onboarding && !intro && (
           <Onboarding
-            theme={theme}
-            setTheme={setTheme}
             onDone={(go) => {
               setOnboarding(false);
               setPage(go);
@@ -289,7 +284,7 @@ function MiniPlayerToggle() {
 const DISCORD_INVITE = "https://discord.gg/vTh3e8YpgF";
 const SUPPORT_JAR = "https://send.monobank.ua/jar/7k6Bs5BVdY";
 
-function Settings({ theme, setTheme }: { theme: ThemePref; setTheme: (t: ThemePref) => void }) {
+function Settings() {
   const { t } = useI18n();
   const [version, setVersion] = useState("");
 
@@ -303,16 +298,6 @@ function Settings({ theme, setTheme }: { theme: ThemePref; setTheme: (t: ThemePr
       <Updates />
       <section className="card">
         <h2>{t("settings.appearance")}</h2>
-        <div className="field">
-          <span>{t("settings.theme")}</span>
-          <div className="segmented">
-            {THEMES.map((th) => (
-              <button key={th} aria-pressed={theme === th} onClick={() => setTheme(th)}>
-                {t(`settings.theme.${th}` as MessageKey)}
-              </button>
-            ))}
-          </div>
-        </div>
         <div className="field">
           <span>{t("settings.language")}</span>
           <Select

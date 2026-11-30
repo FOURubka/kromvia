@@ -94,11 +94,11 @@ public class ModuleMenu extends KScreen {
 			}, () -> category == c && !favOnly).flat().appear(60 + i * 40);
 			tabs.add(addRenderableWidget(tab));
 		}
-		KButton favTab = new KButton(px + 8, py + 40 + CATEGORY_NAMES.length * TAB, SIDEBAR - 16, TAB - 2, Component.literal("★ Favourites"), b -> {
+		KButton favTab = new KButton(px + 8, py + 40 + CATEGORY_NAMES.length * TAB, SIDEBAR - 16, TAB - 2, Component.literal("Favourites"), b -> {
 			if (favOnly) return;
 			favOnly = true;
 			refilter();
-		}, () -> favOnly).flat().appear(60 + CATEGORY_NAMES.length * 40);
+		}, () -> favOnly).flat().icon("star", 0).appear(60 + CATEGORY_NAMES.length * 40);
 		tabs.add(addRenderableWidget(favTab));
 		int lift = com.kromvia.client.Launcher.PRESENT ? 0 : 24;
 		addRenderableWidget(new KButton(px + 8, py + ph - 102 + lift, SIDEBAR - 16, 20, Component.literal("Profiles"),
@@ -135,17 +135,18 @@ public class ModuleMenu extends KScreen {
 			});
 			KButton gear = null;
 			if (!m.settings.isEmpty()) {
-				gear = new KButton(0, 0, 14, 14, Component.literal("⚙"), b -> Mc.setScreen(new ModuleSettingsScreen(this, m))).plain();
+				gear = new KButton(0, 0, 14, 14, Component.empty(), b -> Mc.setScreen(new ModuleSettingsScreen(this, m))).plain().icon("settings", UiStyle.MUTED);
 				addWidget(gear);
 			}
-			KButton star = new KButton(0, 0, 14, 14, Component.literal(starLabel(m)), b -> {
+			KButton star = new KButton(0, 0, 14, 14, Component.empty(), b -> {
 				if (!Config.STARRED.remove(m.id)) Config.STARRED.add(m.id);
-				b.setMessage(Component.literal(starLabel(m)));
+				star(b, m);
 				Config.save();
 				com.kromvia.client.Social.starred(Config.STARRED);
 				if (favOnly) refilter();
 				else order();
 			}).flat();
+			star(star, m);
 			addWidget(star);
 			addWidget(card);
 			cards.add(new Card(m, card, gear, star, cards.size()));
@@ -153,8 +154,9 @@ public class ModuleMenu extends KScreen {
 		refilter();
 	}
 
-	private static String starLabel(Module m) {
-		return Config.STARRED.contains(m.id) ? "§e★" : "§8☆";
+	private static void star(net.minecraft.client.gui.components.Button b, Module m) {
+		boolean on = Config.STARRED.contains(m.id);
+		((KButton) b).icon(on ? "star" : "star_outline", on ? UiStyle.FRONT : 0xFF6E6779);
 	}
 
 	private void order() {
@@ -262,8 +264,8 @@ public class ModuleMenu extends KScreen {
 
 		int sx = px + SIDEBAR + 10, sw = pw - SIDEBAR - 20;
 		boolean focused = search != null && search.isFocused();
-		UiStyle.plain(g, sx, py + 8, sw, 20, 8, 0x9A18181D, focused ? 0xB08B5CF6 : 0x16FFFFFF, 1);
-		g.drawString(font, "⌕", sx + 6, py + 14, UiStyle.MUTED, false);
+		UiStyle.plain(g, sx, py + 8, sw, 20, 8, 0x9A18181D, focused ? 0xB0CFB5FF : 0x16FFFFFF, 1);
+		Icons.draw(g, "search", sx + 6, py + 13, 10, UiStyle.MUTED);
 
 		int sel = favOnly ? CATEGORY_NAMES.length : category == null ? 0 : category.ordinal() + 1;
 		float target = py + 40 + sel * TAB;
@@ -306,7 +308,7 @@ public class ModuleMenu extends KScreen {
 			int track = gridBottom() - gridTop();
 			int bar = Math.max(16, track * track / (track + max));
 			int by = gridTop() + Math.round((track - bar) * (scroll / max));
-			UiStyle.round(g, px + pw - 5, by, px + pw - 2, by + bar, 1.5F, 0x998B5CF6);
+			UiStyle.round(g, px + pw - 5, by, px + pw - 2, by + bar, 1.5F, 0x99CFB5FF);
 		}
 
 		UiStyle.logo(g, px + 8, py + 9, 18);

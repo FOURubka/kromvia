@@ -39,25 +39,31 @@
   aspect-ratio: 1;
   padding: 6px;
   border: 0;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border), inset 0 -3px 0 rgb(0 0 0 / 0.35);
+  background: var(--surface-2);
   cursor: pointer;
-  border-radius: 999px;
-  transition: background 140ms var(--ease-out), transform 140ms var(--ease-out);
+  border-radius: 0;
+  clip-path: var(--shape-circle);
+  transition: background var(--fade), clip-path var(--spring), rotate var(--spring-slow);
 }
 
 .pick:hover {
-  background: var(--surface-2);
-  transform: translateY(-2px);
+  background: var(--surface-3);
+  clip-path: var(--shape-cookie);
+  rotate: 20deg;
+}
+
+.pick:hover img {
+  rotate: -20deg;
 }
 
 .pick[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
-  box-shadow: inset 0 0 0 2px var(--accent), inset 0 -3px 0 var(--accent-deep);
+  background: var(--accent-deep);
+  clip-path: var(--shape-cookie);
 }
 
 .pick img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: rotate var(--spring-slow);
 }

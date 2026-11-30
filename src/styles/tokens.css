@@ -1,8 +1,24 @@
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("../assets/fonts/GoogleSansFlex.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Google Sans";
+  src: url("../assets/fonts/GoogleSans-Cyrillic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0400-052F, U+1C80-1C8F, U+2116, U+A640-A69F;
+}
 
 :root {
-  --frost-blur: blur(22px) saturate(160%);
-  --font-sans: "Manrope Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Unbounded", "Manrope Variable", system-ui, sans-serif;
+  --frost-blur: none;
+  --font-sans: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-name: "Manrope Variable", sans-serif;
+  --font-name-display: Unbounded, sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", monospace;
 
   --text-xs: 13px;
@@ -18,72 +34,63 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 
-  --duration-fast: 120ms;
-  --duration-med: 220ms;
-  --duration-slow: 420ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-standard: cubic-bezier(0.2, 0, 0, 1);
+  --spring-fast: 0.35s cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --spring: 0.5s cubic-bezier(0.38, 1.21, 0.22, 1);
+  --spring-slow: 0.65s cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --fade-fast: 0.15s cubic-bezier(0.31, 0.94, 0.34, 1);
+  --fade: 0.2s cubic-bezier(0.34, 0.8, 0.34, 1);
+  --fade-slow: 0.3s cubic-bezier(0.34, 0.88, 0.34, 1);
+  --exit: 0.16s cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  --duration-fast: 150ms;
+  --duration-med: 250ms;
+  --duration-slow: 450ms;
+  --ease-out: var(--motion-standard);
+  --ease-spring: cubic-bezier(0.38, 1.21, 0.22, 1);
   --nav-row: 48px;
   --rail-width: 200px;
-  --bevel-top: rgb(255 255 255 / 0.8);
-  --bevel-side: rgb(16 18 24 / 0.14);
 
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --surface-2: #eceef2;
-  --border: #dde0e6;
-  --text: #15171c;
-  --text-muted: #5d6370;
-  --accent: #8b5cf6;
-  --accent-hover: #8b6cf5;
-  --accent-2: #2f6fe0;
-  --accent-text: #ffffff;
-  --accent-grad: linear-gradient(var(--accent), var(--accent));
-  --danger: #c93a3a;
-  --warn: #a8661a;
-  --accent-glow: rgb(139 92 246 / 0.25);
-  --accent-deep: #3f2a9a;
-  --glass: rgb(255 255 255 / 0.7);
-  --frost: rgb(255 255 255 / 0.62);
-  --well: #e3e6ec;
-  --well-shade: rgb(16 18 24 / 0.08);
-  --rail: rgb(16 18 24 / 0.04);
-  --frost-edge: rgb(255 255 255 / 0.7);
-  --on-danger: #ffffff;
-  --shadow: 0 3px 0 rgb(16 18 24 / 0.1);
-
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  --bg: #06050b;
-  --surface: #100e19;
-  --surface-2: #1a1726;
-  --border: #4a4168;
-  --text: #f3f1fa;
-  --text-muted: #c3bdd6;
-  --accent: #8b5cf6;
-  --accent-hover: #a78bfa;
-  --accent-deep: #3b1f86;
+  --bg: #0c0a10;
+  --surface: #16131c;
+  --surface-2: #201c27;
+  --surface-3: #2a2533;
+  --surface-4: #352f3f;
+  --border: #3a3445;
+  --outline: #8f8899;
+  --text: #ede6f3;
+  --text-muted: #c4bccf;
+  --accent: #cfb5ff;
+  --accent-hover: #dcc8ff;
+  --accent-text: #2b0f5c;
+  --accent-deep: #4a2d86;
+  --on-accent-deep: #ebdcff;
+  --accent-soft: #2e2541;
+  --on-accent-soft: #e2d4fb;
   --accent-2: #1f63d6;
-  --accent-text: #ffffff;
-  --accent-glow: rgb(139 92 246 / 0.3);
+  --accent-glow: rgb(207 181 255 / 0.14);
   --accent-grad: linear-gradient(var(--accent), var(--accent));
-  --danger: #e45c5c;
-  --warn: #f2b33d;
-  --glass: rgb(16 14 25 / 0.8);
-  --frost: rgb(20 18 30 / 0.58);
-  --bevel-top: rgb(255 255 255 / 0.07);
-  --bevel-side: rgb(0 0 0 / 0.45);
-  --well: #050506;
-  --well-shade: rgb(0 0 0 / 0.5);
-  --rail: rgb(0 0 0 / 0.25);
-  --frost-edge: rgb(255 255 255 / 0.1);
-  --shadow: 0 4px 0 rgb(0 0 0 / 0.45);
+  --danger: #ffb4ab;
+  --on-danger: #690005;
+  --danger-deep: #93000a;
+  --warn: #f2c46b;
+  --glass: var(--surface-2);
+  --frost: var(--surface-2);
+  --frost-edge: rgb(255 255 255 / 0.06);
+  --bevel-top: transparent;
+  --bevel-side: transparent;
+  --well: var(--surface-2);
+  --well-shade: transparent;
+  --rail: transparent;
+  --shadow: none;
+  --state-hover: 0.08;
+  --state-focus: 0.1;
+  --state-pressed: 0.12;
 
   color-scheme: dark;
 }
@@ -98,4 +105,12 @@
   --space-5: 18px;
   --space-6: 24px;
   --nav-row: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spring-fast: 0s linear;
+    --spring: 0s linear;
+    --spring-slow: 0s linear;
+  }
 }

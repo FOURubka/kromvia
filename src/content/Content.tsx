@@ -12,6 +12,7 @@ import { Empty } from "../ui/Empty";
 import { ProjectPage } from "./ProjectPage";
 import { Select } from "../ui/Select";
 import { Skeleton } from "../ui/Skeleton";
+import { isOffline } from "../lib/net";
 
 export type Kind = "mod" | "modpack" | "resourcepack" | "shader" | "datapack";
 type Source = "modrinth" | "curseforge";
@@ -300,7 +301,7 @@ export function Content({ initialTab = "mod" }: { initialTab?: Tab }) {
           const key = tab === "modpack" ? `modpack-${open.project_id}` : `content-${inst?.id}-${open.project_id}`;
           return (
             <>
-              {errors[key] && <p className="error">{errors[key]}</p>}
+              {errors[key] && <p className="error">{isOffline(errors[key]) ? t("net.offline") : errors[key]}</p>}
               <ProjectPage
                 projectId={open.project_id}
                 kind={tab}
@@ -401,7 +402,7 @@ export function Content({ initialTab = "mod" }: { initialTab?: Tab }) {
               </section>
             )}
 
-            {errors.search && <Empty bee="offline">{errors.search}</Empty>}
+            {errors.search && <Empty bee="offline">{isOffline(errors.search) ? t("net.offline") : errors.search}</Empty>}
             {!loading && !errors.search && query.trim() && hits.length === 0 && <Empty bee="not-found">{t("content.noResults")}</Empty>}
             <ul className="hits">
               {hits.map((hit) => {
@@ -421,7 +422,7 @@ export function Content({ initialTab = "mod" }: { initialTab?: Tab }) {
                         <span className="muted hit-author">{t("content.by", { author: hit.author })}</span>
                       </span>
                       <span className="muted hit-desc">{hit.description}</span>
-                      {errors[key] && <span className="error">{errors[key]}</span>}
+                      {errors[key] && <span className="error">{isOffline(errors[key]) ? t("net.offline") : errors[key]}</span>}
                     </div>
                     <div className="hit-side">
                       {action(hit, false)}

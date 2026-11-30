@@ -9,6 +9,7 @@ import "@fontsource/unbounded/800.css";
 import "@fontsource-variable/manrope";
 import "./styles/tokens.css";
 import "./styles/app.css";
+import "./styles/expressive.css";
 
 window.addEventListener("error", (e) => report(e.error instanceof Error ? (e.error.stack ?? String(e.error)) : e.message));
 window.addEventListener("unhandledrejection", (e) => e.reason instanceof Error && report(e.reason.stack ?? String(e.reason)));

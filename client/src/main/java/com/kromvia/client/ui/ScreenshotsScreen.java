@@ -163,7 +163,7 @@ public class ScreenshotsScreen extends KScreen {
 			int x = left + (i % cols) * (TW + GAP), y = TOP + (i / cols) * (TH + GAP) - Math.round(scroll);
 			if (y + TH < TOP || y > bottom()) continue;
 			File f = files.get(i);
-			UiStyle.plain(g, x - 1, y - 1, TW + 2, TH + 2, 6, 0x9A18181D, f == hovered ? 0xB08B5CF6 : 0x16FFFFFF, 1);
+			UiStyle.plain(g, x - 1, y - 1, TW + 2, TH + 2, 6, 0x9A18181D, f == hovered ? 0xB0CFB5FF : 0x16FFFFFF, 1);
 			Identifier id = texture(f);
 			if (id != null) g.blit(id, x, y, 0, 0, TW, TH, TW * 2, TH * 2, TW * 2, TH * 2);
 		}

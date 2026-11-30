@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256, Sha512};
 use tokio::fs::{self, OpenOptions};
 use tokio::io::AsyncWriteExt;
 
-const ATTEMPTS: u32 = 3;
+const ATTEMPTS: u32 = 6;
 const DEFAULT_PARALLEL: usize = 16;
 
 #[derive(serde::Serialize, serde::Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,6 +92,11 @@ pub fn client() -> &'static Client {
     })
 }
 
+/// Whether `host` answers on port 443 within a few seconds; tells "no internet" apart from a refused request.
+pub async fn reachable(host: &str) -> bool {
+    matches!(tokio::time::timeout(Duration::from_secs(4), tokio::net::TcpStream::connect((host, 443))).await, Ok(Ok(_)))
+}
+
 pub async fn get_json<T: serde::de::DeserializeOwned>(url: &str) -> Result<T, String> {
     get_json_query(url, &[]).await
 }
@@ -130,21 +135,28 @@ pub async fn download(
     let part = part_path(d.dest);
     let mut last_err = String::new();
 
-    for attempt in 0..ATTEMPTS {
-        if attempt > 0 {
-            tokio::time::sleep(Duration::from_secs(1 << (attempt - 1))).await;
+    let mut failures = 0;
+    while failures < ATTEMPTS {
+        if failures > 0 {
+            tokio::time::sleep(Duration::from_secs((1 << (failures - 1)).min(15))).await;
         }
+        let before = part_len(&part).await;
         match fetch(d, &part, cancel, &mut on_progress).await {
             Ok(()) => {}
             Err(Fail::Fatal(e)) => return Err(e),
             Err(Fail::Retry(e)) => {
                 last_err = e;
+                // A dropped connection that still brought new bytes resumes right away and is not a failure.
+                if part_len(&part).await <= before {
+                    failures += 1;
+                }
                 continue;
             }
         }
         if let Err(e) = verify(&part, d.size, d.hash.as_ref()).await {
             let _ = fs::remove_file(&part).await;
             last_err = e;
+            failures += 1;
             continue;
         }
         return fs::rename(&part, d.dest).await.map_err(|e| e.to_string());
@@ -163,7 +175,7 @@ async fn fetch(
     cancel: &AtomicBool,
     on_progress: &mut impl FnMut(u64, Option<u64>),
 ) -> Result<(), Fail> {
-    let have = fs::metadata(part).await.map(|m| m.len()).unwrap_or(0);
+    let have = part_len(part).await;
     let mut req = client().get(d.url);
     if have > 0 {
         req = req.header(header::RANGE, format!("bytes={have}-"));
@@ -263,6 +275,10 @@ fn hash_file<D: Digest>(path: &Path) -> Result<String, String> {
     Ok(hasher.finalize().iter().map(|b| format!("{b:02x}")).collect())
 }
 
+async fn part_len(part: &Path) -> u64 {
+    fs::metadata(part).await.map(|m| m.len()).unwrap_or(0)
+}
+
 fn part_path(dest: &Path) -> PathBuf {
     let mut name = dest.file_name().unwrap_or_default().to_os_string();
     name.push(".part");
@@ -291,5 +307,52 @@ mod tests {
     #[test]
     fn part_path_appends_suffix() {
         assert_eq!(part_path(Path::new("/x/jre.tar.gz")), Path::new("/x/jre.tar.gz.part"));
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn resumes_after_dropped_connections() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::TcpListener;
+
+        let body: Vec<u8> = (0..200_000u32).map(|i| (i % 251) as u8).collect();
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let served = body.clone();
+        tokio::spawn(async move {
+            loop {
+                let (mut sock, _) = listener.accept().await.unwrap();
+                let mut req = vec![0u8; 4096];
+                let n = sock.read(&mut req).await.unwrap();
+                let req = String::from_utf8_lossy(&req[..n]).to_string();
+                let from: usize = req
+                    .lines()
+                    .find_map(|l| l.strip_prefix("range: bytes=").or_else(|| l.strip_prefix("Range: bytes=")))
+                    .and_then(|r| r.trim_end_matches('-').parse().ok())
+                    .unwrap_or(0);
+                let rest = &served[from..];
+                let head = if from > 0 {
+                    format!("HTTP/1.1 206 Partial Content\r\nContent-Length: {}\r\nContent-Range: bytes {}-{}/{}\r\n\r\n", rest.len(), from, served.len() - 1, served.len())
+                } else {
+                    format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n", rest.len())
+                };
+                sock.write_all(head.as_bytes()).await.unwrap();
+                // Every connection drops after 30 KB, so the file needs seven of them.
+                let _ = sock.write_all(&rest[..rest.len().min(30_000)]).await;
+                let _ = sock.shutdown().await;
+            }
+        });
+
+        let dir = std::env::temp_dir().join(format!("kromvia-resume-{}", std::process::id()));
+        let dest = dir.join("big.bin");
+        let sha1 = {
+            let mut h = Sha1::new();
+            h.update(&body);
+            h.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>()
+        };
+        let url = format!("http://{addr}/big.bin");
+        let d = Download { url: &url, dest: &dest, hash: Some(Hash::Sha1(sha1)), size: Some(body.len() as u64) };
+        download(&d, &AtomicBool::new(false), |_, _| {}).await.unwrap();
+        assert_eq!(std::fs::read(&dest).unwrap(), body);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

@@ -166,6 +166,23 @@ pub async fn content_conflicts(instance_id: String) -> Result<Vec<content::confl
     content::conflicts::scan(&instance_id).await
 }
 
+/// The enabled jar in `mods` whose mod id is `mod_id`, so a crash that names a mod can turn that file off.
+#[tauri::command]
+pub async fn content_mod_file(instance_id: String, mod_id: String) -> Result<Option<String>, String> {
+    let mods = crate::engine::instances::game_dir(&instance_id)?.join("mods");
+    tauri::async_runtime::spawn_blocking(move || {
+        let entries = std::fs::read_dir(&mods).map_err(|e| e.to_string())?;
+        Ok(entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|x| x == "jar"))
+            .find(|p| content::conflicts::jar_id(p).as_deref() == Some(mod_id.as_str()))
+            .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned())))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub async fn lag_scan(instance_id: String) -> Result<Vec<crate::engine::game::lag::Finding>, String> {
     crate::engine::game::lag::scan(&instance_id).await

@@ -65,7 +65,7 @@ public class ModuleCard extends DrawnButton {
 		g.pose().translate(-(x + w / 2F), -(y + h / 2F));
 
 		UiStyle.plain(g, x, y, w, h, 8, 0x9A18181D, 0x16FFFFFF, in);
-		UiStyle.plain(g, x, y, w, h, 8, 0x0A8B5CF6, 0xB08B5CF6, in * knob);
+		UiStyle.plain(g, x, y, w, h, 8, 0x0ACFB5FF, 0xB0CFB5FF, in * knob);
 		UiStyle.plain(g, x, y, w, h, 8, 0x0CFFFFFF, 0x30FFFFFF, in * hover);
 		UiStyle.plain(g, x, y, w, h, 8, 0x22FFFFFF, 0x40FFFFFF, pulse);
 

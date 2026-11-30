@@ -253,7 +253,7 @@ public class ModuleSettingsScreen extends KScreen {
 			int track = bottom() - top();
 			int bar = Math.max(12, track * track / (track + max));
 			int by = top() + Math.round((track - bar) * (scroll / (float) max));
-			UiStyle.round(g, px + pw - 6, by, px + pw - 3, by + bar, 1.5F, 0x998B5CF6);
+			UiStyle.round(g, px + pw - 6, by, px + pw - 3, by + bar, 1.5F, 0x99CFB5FF);
 		}
 
 		if (preview) {
