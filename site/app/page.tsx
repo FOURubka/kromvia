@@ -82,8 +82,8 @@ export default async function Home() {
             <p>{t.menuText}</p>
           </div>
           <div className={s.shots}>
-            <img src="/shots/client-title.webp" alt="" width={1680} height={1018} loading="lazy" className={s.shot} />
-            <img src="/shots/client-menu.webp" alt="" width={1380} height={740} loading="lazy" className={s.shot} />
+            <img src="/shots/client-title.webp" alt="" width={1440} height={900} loading="lazy" className={s.shot} />
+            <img src="/shots/client-menu.webp" alt="" width={1440} height={900} loading="lazy" className={s.shot} />
           </div>
           <BeeCards cards={CLIENT} />
         </div>

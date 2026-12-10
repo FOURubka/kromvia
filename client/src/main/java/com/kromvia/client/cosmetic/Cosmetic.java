@@ -44,6 +44,7 @@ public record Cosmetic(String id, String name, Slot slot, int defaultColor, List
 		Identifier texture() {
 			if (pending != null) {
 				NativeImage[] images = pending.get();
+				if (images == null) return null;
 				for (int i = 0; i < textures.length; i++) {
 					Identifier texture = textures[i];
 					Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(texture::toString, images[i]));

@@ -42,6 +42,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
   return (
     <html lang={lang} className={`${flex.variable} ${cyr.variable} ${nameSans.variable} ${nameDisplay.variable}`}>
+      <head>
+        <link rel="discord:component-embed" type="application/json" href="https://kromvia.com/discord-embed.json" />
+      </head>
       <body>
         <Header lang={lang} />
         <main>{children}</main>

@@ -107,10 +107,6 @@
   transition: opacity var(--fade), transform var(--spring), visibility 0s;
 }
 
-.drop[data-on="true"] .peek {
-  transform: rotate(8deg);
-}
-
 .panel {
   --n: 8px;
   display: grid;
@@ -148,8 +144,7 @@
   width: 130px;
   height: auto;
   pointer-events: none;
-  transform: rotate(8deg) translateY(10px);
-  transition: transform var(--spring-slow);
+  transform: rotate(8deg);
   filter: drop-shadow(0 12px 20px rgb(0 0 0 / 0.5));
 }
 

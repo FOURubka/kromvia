@@ -126,7 +126,7 @@ public final class Cosmetics {
 	private static synchronized Cosmetic dev() {
 		if (dev == null) {
 			CompletableFuture<NativeImage[]> art = CompletableFuture.supplyAsync(DevCape::frames);
-			Piece p = new Piece(KROMVIA_CAPE + "_dev", Shapes.cape(DevCape.FRAMES, art::join), Anchor.BODY, 0xFFFFFFFF, false, capeSwing());
+			Piece p = new Piece(KROMVIA_CAPE + "_dev", Shapes.cape(DevCape.FRAMES, () -> art.getNow(null)), Anchor.BODY, 0xFFFFFFFF, false, capeSwing());
 			dev = new Cosmetic(KROMVIA_CAPE, "Developer Cape", Slot.BACK, 0xFFFFFFFF, List.of(p));
 		}
 		return dev;

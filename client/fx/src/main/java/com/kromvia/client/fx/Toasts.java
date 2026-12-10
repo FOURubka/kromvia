@@ -124,5 +124,6 @@ final class Toasts {
 			}
 		} catch (IOException ignored) {
 		}
+		Media.set(null);
 	}
 }

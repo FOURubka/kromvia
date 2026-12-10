@@ -81,7 +81,7 @@ public final class Lyrics extends Module {
 	@Override
 	public void tick(Minecraft mc) {
 		Media.Track t = Media.current();
-		String k = t == null ? null : t.artist() + "\n" + t.title();
+		String k = t == null ? null : t.artist() + "\n" + t.title() + "\n" + (t.length() > 0);
 		if (Objects.equals(k, key)) return;
 		key = k;
 		lines = List.of();
@@ -132,7 +132,7 @@ public final class Lyrics extends Module {
 			}
 			if (bestGap <= 5) break;
 		}
-		return best == null ? List.of() : parse(best.get("syncedLyrics").getAsString());
+		return best == null || bestGap > 3 ? List.of() : parse(best.get("syncedLyrics").getAsString());
 	}
 
 	private static String enc(String s) {

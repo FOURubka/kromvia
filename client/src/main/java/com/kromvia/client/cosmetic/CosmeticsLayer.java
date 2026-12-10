@@ -46,6 +46,8 @@ public class CosmeticsLayer extends PlayerLayer {
 			if (c == null) continue;
 			if (slot == Slot.BACK && state.chestEquipment.is(Items.ELYTRA)) continue;
 			for (Piece p : c.pieces()) {
+				var texture = p.texture();
+				if (texture == null) continue;
 				if (p.animator != null) p.animator.pose(p.part, state);
 				pose.pushPose();
 				bone(p.anchor).translateAndRotate(pose);
@@ -53,7 +55,7 @@ public class CosmeticsLayer extends PlayerLayer {
 				else if ((slot == Slot.HEAD || slot == Slot.FACE) && helmet && p.anchor == Cosmetic.Anchor.HEAD) overArmour(pose, 8, 8, 8, -4);
 				else if ((slot == Slot.NECK || slot == Slot.BODY) && chest && p.anchor == Cosmetic.Anchor.BODY) overArmour(pose, 8, 12, 4, 6);
 				int color = p.color != 0 ? p.color : mine ? Wardrobe.color(c) : c.defaultColor();
-				out.part(p.part, p.texture(), p.glow ? FULL_BRIGHT : light, color);
+				out.part(p.part, texture, p.glow ? FULL_BRIGHT : light, color);
 				pose.popPose();
 			}
 		}

@@ -8,7 +8,7 @@ const SHOTS = [
   { id: "home", src: "/shots/launcher-home.webp", w: 1440, h: 900 },
   { id: "instances", src: "/shots/launcher-instances.webp", w: 1440, h: 900 },
   { id: "rooms", src: "/shots/launcher-rooms.webp", w: 1440, h: 900 },
-  { id: "game", src: "/shots/client-menu.webp", w: 1380, h: 740 },
+  { id: "game", src: "/shots/client-menu.webp", w: 1440, h: 900 },
 ] as const;
 
 type Id = (typeof SHOTS)[number]["id"];

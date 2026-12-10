@@ -14,7 +14,7 @@
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transform-origin: 57% 21%;
+  transform-origin: 72.4% 21.4%;
   animation: var(--t) cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
@@ -70,16 +70,16 @@
 @keyframes cursor {
   0% { left: 80%; top: 78%; opacity: 0; transform: scale(1); }
   5% { opacity: 1; }
-  20%, 34% { left: 57.5%; top: 22%; opacity: 1; transform: scale(1); }
-  36% { left: 57.5%; top: 22%; transform: scale(0.8); }
-  38% { left: 57.5%; top: 22%; opacity: 1; transform: scale(1); }
-  42%, 100% { left: 57.5%; top: 22%; opacity: 0; }
+  20%, 34% { left: 72.4%; top: 21.4%; opacity: 1; transform: scale(1); }
+  36% { left: 72.4%; top: 21.4%; transform: scale(0.8); }
+  38% { left: 72.4%; top: 21.4%; opacity: 1; transform: scale(1); }
+  42%, 100% { left: 72.4%; top: 21.4%; opacity: 0; }
 }
 
 .ring {
   position: absolute;
-  left: 57.5%;
-  top: 22%;
+  left: 72.4%;
+  top: 21.4%;
   width: 60px;
   height: 60px;
   margin: -30px 0 0 -30px;

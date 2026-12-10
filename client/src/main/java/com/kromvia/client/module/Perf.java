@@ -7,7 +7,7 @@ import net.minecraft.world.item.Items;
 public final class Perf extends Module {
 	public static final Perf INSTANCE = new Perf();
 
-	public final BoolSetting hudCache = add(new BoolSetting("hud_cache", "Reuse HUD between frames", true));
+	public final BoolSetting hudCache = add(new BoolSetting("hud_reuse", "Reuse HUD between frames", false));
 	public final SliderSetting hudRate = add(new SliderSetting("hud_rate", "HUD refresh rate", 144, 30, 360, 10, " fps"));
 
 	private Perf() {
