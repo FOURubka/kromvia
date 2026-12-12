@@ -130,9 +130,14 @@ public final class Lyrics extends Module {
 				best = hit[0];
 				bestGap = gap;
 			}
-			if (bestGap <= 5) break;
+			if (bestGap <= 3) break;
 		}
-		return best == null || bestGap > 3 ? List.of() : parse(best.get("syncedLyrics").getAsString());
+		if (best == null || bestGap > 15) return List.of();
+		List<Line> found = parse(best.get("syncedLyrics").getAsString());
+		if (bestGap <= 3) return found;
+		long shift = length - Math.round(best.get("duration").getAsDouble() * 1000);
+		if (shift <= 0) return List.of();
+		return found.stream().map(l -> new Line(l.at() + shift, l.text())).toList();
 	}
 
 	private static String enc(String s) {

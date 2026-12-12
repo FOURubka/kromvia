@@ -38,6 +38,7 @@ export const FORGE_VERSIONS = "1.20.6 to 26.3";
 
 export const FAQ: { q: string; a: string }[] = [
   { q: "Is Kromvia free?", a: "Yes. The launcher, the built-in client and the default cosmetics are free." },
+  { q: "Is Kromvia open source?", a: "Yes. The launcher, the built-in client, the backend and this site are on GitHub under GPL-3.0: github.com/FOURubka/kromvia. You can read the code, build it yourself and send fixes." },
   { q: "Is the built-in client allowed on servers?", a: "It only has modules that don't give you an unfair edge: HUD, visuals and quality-of-life tweaks. There is no reach hack, killaura or X-ray." },
   { q: "Which versions does the client support?", a: `The built-in client runs on Fabric and Quilt for Minecraft ${VERSIONS}, and on Forge and NeoForge for ${FORGE_VERSIONS}. The launcher itself starts any version, from alpha to the latest snapshot, on any loader.` },
   { q: "Do I need a Minecraft account?", a: "You need one for online servers, and you sign in with Microsoft. Without an account you can still play offline." },
@@ -76,6 +77,7 @@ const UK = {
   ],
   FAQ: [
     { q: "Kromvia безкоштовний?", a: "Так. Лаунчер, вбудований клієнт і стандартна косметика безкоштовні." },
+    { q: "У Kromvia відкритий код?", a: "Так. Лаунчер, вбудований клієнт, бекенд і цей сайт лежать на GitHub під GPL-3.0: github.com/FOURubka/kromvia. Код можна читати, збирати самому й надсилати виправлення." },
     { q: "Чи можна з вбудованим клієнтом на сервери?", a: "У ньому тільки модулі, що не дають нечесної переваги: HUD, візуали й зручності. Ні reach-хаків, ні killaura, ні X-ray." },
     { q: "Які версії підтримує клієнт?", a: `Вбудований клієнт працює на Fabric і Quilt для Minecraft ${VERSIONS.replace(" to ", " до ")}, а на Forge і NeoForge для ${FORGE_VERSIONS.replace(" to ", "–")}. Сам лаунчер запускає будь-яку версію, від alpha до найсвіжішого снапшоту, на будь-якому лоадері.` },
     { q: "Чи потрібен акаунт Minecraft?", a: "Для онлайн-серверів так, вхід через Microsoft. Без акаунта можна грати офлайн." },

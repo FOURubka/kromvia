@@ -263,8 +263,20 @@ mod platform {
                 return Some(p.clone());
             }
         }
-        all.iter().find(|(_, s)| s == "Playing").or_else(|| all.iter().find(|(_, s)| s == "Paused")).cloned()
+        let last = LAST_PICK.lock().unwrap().clone();
+        let mine = |s: &str| all.iter().find(|(n, st)| Some(n) == last.as_ref() && st == s);
+        let found = mine("Playing")
+            .or_else(|| all.iter().find(|(_, s)| s == "Playing"))
+            .or_else(|| mine("Paused"))
+            .or_else(|| all.iter().find(|(_, s)| s == "Paused"))
+            .cloned();
+        if let Some((n, _)) = &found {
+            *LAST_PICK.lock().unwrap() = Some(n.clone());
+        }
+        found
     }
+
+    static LAST_PICK: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
     async fn identity(conn: &Connection, name: &str) -> String {
         let id = match proxy(conn, name.to_string(), "org.mpris.MediaPlayer2").await {

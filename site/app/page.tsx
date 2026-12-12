@@ -24,7 +24,7 @@ const T = {
     friends: "Play with friends without running a server",
     shotAlt: "The Instances page of the Kromvia launcher with a list of installed mods",
     ctaTitle: ["Your worlds, ", "one Play away"],
-    ctaText: (v: string | null) => `${v ? `Kromvia ${v} is` : "Kromvia is"} free for Windows, macOS and Linux. Instances, mods and worlds stay on your computer.`,
+    ctaText: (v: string | null) => `${v ? `Kromvia ${v} is` : "Kromvia is"} free and open source, for Windows, macOS and Linux. Instances, mods and worlds stay on your computer.`,
     allPlatforms: "All platforms",
   },
   uk: {
@@ -40,7 +40,7 @@ const T = {
     friends: "Грай з друзями без свого сервера",
     shotAlt: "Сторінка збірок у лаунчері Kromvia зі списком встановлених модів",
     ctaTitle: ["Твої світи ", "за одне «Грати»"],
-    ctaText: (v: string | null) => `${v ? `Kromvia ${v}` : "Kromvia"} безкоштовний для Windows, macOS і Linux. Збірки, моди й світи лишаються на твоєму компʼютері.`,
+    ctaText: (v: string | null) => `${v ? `Kromvia ${v}` : "Kromvia"} безкоштовний і з відкритим кодом, для Windows, macOS і Linux. Збірки, моди й світи лишаються на твоєму компʼютері.`,
     allPlatforms: "Усі платформи",
   },
 };

@@ -1,19 +1,19 @@
 import Link from "next/link";
-import { DISCORD_INVITE, SUPPORT_JAR, type Lang } from "@/lib/i18n-shared";
+import { DISCORD_INVITE, SOURCE_REPO, SUPPORT_JAR, type Lang } from "@/lib/i18n-shared";
 import { ConsentButton } from "./Consent";
 import s from "./Footer.module.css";
 
 const T = {
   en: {
     home: "Kromvia home", download: "Download", features: "Features", cosmetics: "Cosmetics", changelog: "Changelog", content: "Mods & packs", compare: "Compare", status: "Status",
-    community: "Community", players: "Find players", top: "Top players", servers: "Servers", builds: "Public builds", rooms: "Rooms", support: "Support Kromvia",
-    legal: "Legal", privacy: "Privacy", terms: "Terms",
+    community: "Community", players: "Find players", top: "Top players", servers: "Servers", builds: "Public builds", rooms: "Rooms", support: "Support Kromvia", source: "Source code",
+    legal: "Legal", privacy: "Privacy", terms: "Terms", license: "Open source under GPL-3.0",
     disclaimer: "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
   },
   uk: {
     home: "Kromvia, головна", download: "Завантажити", features: "Можливості", cosmetics: "Косметика", changelog: "Зміни", content: "Моди й паки", compare: "Порівняння", status: "Статус",
-    community: "Спільнота", players: "Пошук гравців", top: "Топ гравців", servers: "Сервери", builds: "Публічні збірки", rooms: "Кімнати", support: "Підтримати Kromvia",
-    legal: "Правове", privacy: "Конфіденційність", terms: "Умови",
+    community: "Спільнота", players: "Пошук гравців", top: "Топ гравців", servers: "Сервери", builds: "Публічні збірки", rooms: "Кімнати", support: "Підтримати Kromvia", source: "Вихідний код",
+    legal: "Правове", privacy: "Конфіденційність", terms: "Умови", license: "Відкритий код під GPL-3.0",
     disclaimer: "Не є офіційним продуктом Minecraft. Не схвалено Mojang чи Microsoft і не повʼязано з ними.",
   },
 };
@@ -50,17 +50,19 @@ export function Footer({ lang }: { lang: Lang }) {
           <Link href="/rooms">{t.rooms}</Link>
           <Link href="/faq">FAQ</Link>
           <a href={DISCORD_INVITE} target="_blank" rel="noopener">Discord</a>
+          <a href={SOURCE_REPO} target="_blank" rel="noopener">GitHub</a>
           <a href={SUPPORT_JAR} target="_blank" rel="noopener">{t.support}</a>
         </nav>
         <nav className={s.col}>
           <b>{t.legal}</b>
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/terms">{t.terms}</Link>
+          <a href={SOURCE_REPO} target="_blank" rel="noopener">{t.source}</a>
           <ConsentButton lang={lang} className={s.linkBtn} />
         </nav>
       </div>
       <div className={`wrap ${s.legal}`}>
-        <span>© {new Date().getFullYear()} Kromvia</span>
+        <span>© {new Date().getFullYear()} Kromvia · <a href={`${SOURCE_REPO}/blob/main/LICENSE`} target="_blank" rel="noopener">{t.license}</a></span>
         <span>{t.disclaimer}</span>
       </div>
       </div>

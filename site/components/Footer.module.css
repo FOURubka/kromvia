@@ -74,6 +74,15 @@
   font-size: 13px;
 }
 
+.legal a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal a:hover {
+  color: var(--text);
+}
+
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: 1fr 1fr;
