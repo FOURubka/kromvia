@@ -202,10 +202,70 @@ public final class Features {
 		}
 	};
 
+	private static long lastScreenNote;
+
+	private static boolean closeBrokenScreen(Throwable error, long now) {
+		net.minecraft.client.gui.screens.Screen screen = Mc.screen();
+		if (screen == null || Minecraft.getInstance().level == null) return false;
+		java.util.Set<String> classes = new java.util.HashSet<>();
+		for (Class<?> c = screen.getClass(); c != null && c != Object.class; c = c.getSuperclass()) classes.add(c.getName());
+		boolean inScreen = false;
+		for (Throwable t = error; t != null && !inScreen; t = t.getCause()) {
+			for (StackTraceElement e : t.getStackTrace()) {
+				if (classes.contains(e.getClassName())) {
+					inScreen = true;
+					break;
+				}
+			}
+		}
+		if (!inScreen) return false;
+		org.apache.logging.log4j.LogManager.getLogger("kromvia").error("Crash Patch closed a screen that crashed", error);
+		Mc.setScreen(null);
+		if (now - lastScreenNote > 3_000) {
+			lastScreenNote = now;
+			String mod = culprit(error);
+			com.kromvia.client.ui.Notes.add(new com.kromvia.client.ui.Notes.Note("Screen closed after a crash",
+					(mod == null ? "A mod" : mod) + " broke it. The game kept going; the full error is in the log.", null));
+		}
+		return true;
+	}
+
+	private static final java.util.regex.Pattern FROM_MOD = java.util.regex.Pattern.compile("from mod ([A-Za-z0-9_.-]+)");
+	private static final String[] OWN = {"java.", "javax.", "jdk.", "sun.", "net.minecraft.", "com.mojang.", "org.spongepowered.", "net.fabricmc.", "net.neoforged.", "net.minecraftforge.", "cpw.mods.", "com.llamalad7.", "com.kromvia.", "org.lwjgl.", "it.unimi.", "com.google.", "org.apache.", "io.netty.", "org.slf4j."};
+
+	static String culprit(Throwable error) {
+		for (Throwable t = error; t != null; t = t.getCause()) {
+			java.util.regex.Matcher m = FROM_MOD.matcher(String.valueOf(t.getMessage()));
+			if (m.find()) return m.group(1);
+		}
+		for (Throwable t = error; t != null; t = t.getCause()) {
+			for (StackTraceElement e : t.getStackTrace()) {
+				String name = e.getClassName();
+				boolean own = false;
+				for (String p : OWN) own |= name.startsWith(p);
+				if (own) continue;
+				try {
+					java.security.CodeSource src = Class.forName(name, false, Features.class.getClassLoader()).getProtectionDomain().getCodeSource();
+					if (src != null && src.getLocation() != null) {
+						String path = src.getLocation().getPath();
+						path = path.replaceAll("[!/]+$", "");
+						String file = path.substring(path.lastIndexOf('/') + 1);
+						if (file.endsWith(".jar")) return file.substring(0, file.length() - 4).replaceFirst("[-_+ ]v?\\d.*$", "");
+					}
+				} catch (ClassNotFoundException | LinkageError | SecurityException ignored) {
+				}
+				int dot = name.lastIndexOf('.');
+				return dot > 0 ? name.substring(0, dot) : name;
+			}
+		}
+		return null;
+	}
+
 	private static long lastCrash;
 
 	public static boolean survive(Throwable error) {
 		long now = System.currentTimeMillis();
+		if (CRASH_PATCH.enabled && closeBrokenScreen(error, now)) return true;
 		if (!CRASH_PATCH.enabled || now - lastCrash < 10_000) return false;
 		lastCrash = now;
 		org.apache.logging.log4j.LogManager.getLogger("kromvia").error("Crash Patch kept the game open after this crash", error);

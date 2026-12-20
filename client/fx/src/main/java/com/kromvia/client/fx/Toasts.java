@@ -80,6 +80,11 @@ final class Toasts {
 						com.kromvia.client.module.Info.pinged(ping);
 						continue;
 					}
+					JsonObject session = msg.getAsJsonObject("session");
+					if (session != null) {
+						Accounts.token = session.get("token").getAsString();
+						continue;
+					}
 					JsonObject accounts = msg.getAsJsonObject("accounts");
 					if (accounts != null) {
 						Accounts.set(accounts);

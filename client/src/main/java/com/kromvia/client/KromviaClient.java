@@ -89,6 +89,8 @@ public class KromviaClient implements ClientModInitializer {
 		all.addAll(Info.modules());
 		all.addAll(Fx.modules());
 		all.addAll(Qol.modules());
+		Module gg = com.kromvia.client.module.AutoGG.INSTANCE;
+		if (all.stream().anyMatch(m -> m != gg && m.id.equals(gg.id))) all.remove(gg);
 		java.util.Set<String> ids = new java.util.HashSet<>();
 		for (Module m : all) {
 			// Two modules with one id share a config entry, so one keeps switching the other back on.

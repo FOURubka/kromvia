@@ -30,6 +30,7 @@ public final class Accounts {
 	}
 
 	public static volatile Consumer<String> sender;
+	public static volatile String token;
 	private static volatile List<Entry> list = Collections.emptyList();
 	private static volatile String active;
 	private static volatile boolean switching;

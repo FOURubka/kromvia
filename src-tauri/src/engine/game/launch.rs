@@ -680,6 +680,7 @@ fn prepare_from(inst: &Instance, session: &Session, version: VersionJson, java_b
         }
     }
     jvm_extra.extend(client);
+    jvm_extra.extend(offline_services(session, &version));
     sync_forge_client(inst, &game_dir)?;
     for file in crate::engine::content::conflicts::drop_superseded(&game_dir.join("mods")) {
         crate::engine::core::crashlog::write("launch", &format!("removed {file}: conflicts with an installed mod"));
@@ -694,6 +695,22 @@ fn prepare_from(inst: &Instance, session: &Session, version: VersionJson, java_b
         args.extend(["--width".into(), r.width.to_string(), "--height".into(), r.height.to_string()]);
     }
     Ok(Prepared { java: java_bin, args, game_dir, quick_play: supports_quick_play(&version) })
+}
+
+fn offline_services(session: &Session, version: &VersionJson) -> Vec<String> {
+    let authlib2 = version.libraries.iter().any(|l| l.name.starts_with("com.mojang:authlib:2."));
+    if session.online || session.injector.is_some() || !authlib2 {
+        return vec![];
+    }
+    [
+        "-Dminecraft.api.env=custom",
+        "-Dminecraft.api.auth.host=https://authserver.mojang.com",
+        "-Dminecraft.api.account.host=https://api.mojang.com",
+        "-Dminecraft.api.session.host=https://sessionserver.mojang.com",
+        "-Dminecraft.api.services.host=https://invalid.invalid",
+    ]
+    .map(String::from)
+    .to_vec()
 }
 
 fn natives_dir(root: &Path, version: &VersionJson) -> Result<PathBuf, String> {
@@ -901,6 +918,9 @@ fn spawn<R: Runtime>(
     instances::record_start(&instance_id);
     let (metrics, measured) = child.id().map(|pid| crate::engine::metrics::watch(instance_id.clone(), pid)).unzip();
     tauri::async_runtime::spawn(watch_mods(app.clone(), run_id, instance_id.clone()));
+    if let Some(id) = who.id.clone() {
+        tauri::async_runtime::spawn(keep_token_fresh(app.clone(), run_id, id));
+    }
     let started = Instant::now();
     tauri::async_runtime::spawn(async move {
         let (status, stopped) = tokio::select! {
@@ -1022,6 +1042,22 @@ async fn watch_mods<R: Runtime>(app: AppHandle<R>, run_id: u64, instance_id: Str
 const TAIL_LINES: usize = 3000;
 
 const PRESENCE_LOGGER: &str = "kromvia-presence";
+
+async fn keep_token_fresh<R: Runtime>(app: AppHandle<R>, run_id: u64, account_id: String) {
+    let mut sent: Option<String> = None;
+    loop {
+        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+        let Some(stdin) = app.state::<Games>().running.lock().unwrap().get(&run_id).map(|r| r.stdin.clone()) else {
+            return;
+        };
+        let Ok(s) = accounts::session(&account_id).await else { continue };
+        if !s.online || sent.as_deref() == Some(s.access_token.as_str()) {
+            continue;
+        }
+        let _ = stdin.send(serde_json::json!({ "session": { "token": s.access_token } }).to_string() + "\n");
+        sent = Some(s.access_token);
+    }
+}
 
 fn switch_account<R: Runtime>(app: &AppHandle<R>, run_id: u64, who: &serde_json::Value) {
     let name = who["name"].as_str().unwrap_or_default().to_string();
@@ -1371,6 +1407,17 @@ mod tests {
     }
 
     #[test]
+    fn unlocks_multiplayer_offline_on_authlib_2() {
+        let v = |lib: &str| -> VersionJson { serde_json::from_str(&format!(r#"{{"id":"x","mainClass":"M","libraries":[{{"name":"{lib}"}}]}}"#)).unwrap() };
+        let offline = offline_session("Steve").unwrap();
+        assert!(offline_services(&offline, &v("com.mojang:authlib:2.1.28")).contains(&"-Dminecraft.api.services.host=https://invalid.invalid".to_string()));
+        assert!(offline_services(&offline, &v("com.mojang:authlib:1.6.25")).is_empty());
+        assert!(offline_services(&offline, &v("com.mojang:authlib:6.0.58")).is_empty());
+        let online = Session { online: true, ..offline };
+        assert!(offline_services(&online, &v("com.mojang:authlib:2.1.28")).is_empty());
+    }
+
+    #[test]
     fn validates_addresses() {
         assert!(valid_address("abc-def.relay.e4mc.link"));
         assert_eq!(room_domain("Domain assigned: abc-def.relay.e4mc.link"), Some("abc-def.relay.e4mc.link"));
@@ -1589,6 +1636,7 @@ mod window_tests {
         let log = std::fs::File::create(root.join("client-run.log")).unwrap();
         let mut child = std::process::Command::new(&p.java)
             .args(&p.args)
+            .args(std::env::var("KROMVIA_TEST_ARGS").unwrap_or_default().split_whitespace())
             .current_dir(&p.game_dir)
             .env("KROMVIA_AUDIT_MIXINS", std::env::var("KROMVIA_TEST_AUDIT").unwrap_or_else(|_| "1".into()))
             .stdout(log.try_clone().unwrap())
