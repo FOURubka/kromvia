@@ -86,6 +86,8 @@ public final class Social {
 	private static volatile String wantSetup;
 	private static volatile long wantSetupAt;
 	private static volatile String setupStatus;
+	private static volatile long wantLinkAt;
+	private static volatile String linkStatus;
 	private static String sentSetup;
 	private static volatile String me;
 	private static volatile String clanId;
@@ -159,7 +161,7 @@ public final class Social {
 		card = s.has("card") && s.get("card").isJsonObject() ? s.getAsJsonObject("card") : null;
 		JsonObject su = s.has("setup") && s.get("setup").isJsonObject() ? s.getAsJsonObject("setup") : null;
 		String want = wantSetup;
-		if (su != null && want != null && want.equalsIgnoreCase(str(su, "name")) && su.has("at") && su.get("at").getAsLong() >= wantSetupAt - 2000) {
+		if (su != null && want != null && (want.equalsIgnoreCase(str(su, "name")) || want.equalsIgnoreCase(str(su, "code"))) && su.has("at") && su.get("at").getAsLong() >= wantSetupAt - 2000) {
 			wantSetup = null;
 			ask("setupDone", null, null);
 			if (su.has("data") && su.get("data").isJsonObject()) {
@@ -171,6 +173,16 @@ public final class Social {
 					setupStatus = profile == null ? "Could not copy the setup." : "Copied. Your old setup is in Profiles as Backup.";
 				});
 			} else setupStatus = str(su, "error") != null ? str(su, "error") : "Could not copy the setup.";
+		}
+		JsonObject sl = s.has("setupLink") && s.get("setupLink").isJsonObject() ? s.getAsJsonObject("setupLink") : null;
+		if (sl != null && wantLinkAt > 0 && sl.has("at") && sl.get("at").getAsLong() >= wantLinkAt - 2000) {
+			wantLinkAt = 0;
+			String url = str(sl, "url");
+			if (url != null) {
+				net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+				mc.execute(() -> mc.keyboardHandler.setClipboard(url));
+				linkStatus = "Link copied: " + url;
+			} else linkStatus = str(sl, "error") != null ? str(sl, "error") : "Could not make a link.";
 		}
 		JsonObject nm = s.has("name") && s.get("name").isJsonObject() ? s.getAsJsonObject("name") : null;
 		nameColors = nm == null || str(nm, "a") == null && str(nm, "b") == null ? null : new int[] {rgb(str(nm, "a")), rgb(str(nm, "b"))};
@@ -322,6 +334,31 @@ public final class Social {
 		wantSetupAt = System.currentTimeMillis();
 		setupStatus = "Copying " + name + "'s setup…";
 		ask("getSetup", "name", name);
+	}
+
+	public static void askSetupCode(String code) {
+		String c = code.trim();
+		int slash = c.lastIndexOf('/');
+		if (slash >= 0) c = c.substring(slash + 1);
+		linkStatus = null;
+		wantSetup = c;
+		wantSetupAt = System.currentTimeMillis();
+		setupStatus = "Copying setup " + c + "…";
+		ask("getShareSetup", "code", c);
+	}
+
+	public static void shareSetupLink(JsonObject setup) {
+		setupStatus = null;
+		wantLinkAt = System.currentTimeMillis();
+		linkStatus = "Making a link…";
+		JsonObject a = new JsonObject();
+		a.addProperty("do", "shareSetupLink");
+		a.add("data", setup);
+		send(a);
+	}
+
+	public static String linkStatus() {
+		return linkStatus;
 	}
 
 	public static void clearSetupStatus() {

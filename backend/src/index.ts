@@ -26,6 +26,7 @@ export type Env = {
   GITHUB_TOKEN?: string;
   BOT_API_KEY?: string;
   STATS_KEY?: string;
+  HYPIXEL_API_KEY?: string;
 };
 
 type Account = { id: string; pubkey: string; name: string; mc_uuid: string | null; cosmetics: string; profile: string; created: number; seen: number };
@@ -37,7 +38,7 @@ const BIG_PATHS = /^\/v1\/(sync|shares|me\/setup)(\/|$)/;
 const MAX_PARTY = 8;
 const MAX_SYNC_KEYS = 64;
 const SYNC_KEY = /^[A-Za-z0-9._-]{1,64}$/;
-const SHARE_KINDS = ["build", "log", "ghost"] as const;
+const SHARE_KINDS = ["build", "log", "ghost", "setup"] as const;
 const SHOT_PATH = "/v1/shares/screenshot";
 const MAX_SHOT = 8 * 1024 * 1024;
 const IMAGE_TYPES: [string, number[]][] = [
@@ -293,6 +294,41 @@ app.get("/v1/top", async (c) => {
     .bind(DEV.toLowerCase())
     .all<{ id: string; name: string; mc_uuid: string | null; likes: number }>();
   return c.json(results.map((a) => ({ ...publicAccount(a), likes: a.likes })));
+});
+
+const HYPIXEL_BATCH = 16;
+const HYPIXEL_TTL = 900;
+const HYPIXEL_UUID = /^[0-9a-f]{32}$/;
+
+type HypixelPlayer = { achievements?: { bedwars_level?: number }; stats?: { Bedwars?: { final_kills_bedwars?: number; final_deaths_bedwars?: number } } };
+
+function bedwars(p: HypixelPlayer | null): { star: number; fkdr: number } | null {
+  if (!p) return null;
+  const bw = p.stats?.Bedwars ?? {};
+  const fk = bw.final_kills_bedwars ?? 0;
+  const fd = bw.final_deaths_bedwars ?? 0;
+  return { star: p.achievements?.bedwars_level ?? 0, fkdr: Math.round((fd ? fk / fd : fk) * 100) / 100 };
+}
+
+app.get("/v1/hypixel", async (c) => {
+  const key = c.env.HYPIXEL_API_KEY;
+  if (!key) return fail(503, "hypixel stats are not set up");
+  const uuids = [...new Set((c.req.query("uuids") ?? "").toLowerCase().replaceAll("-", "").split(","))].filter((u) => HYPIXEL_UUID.test(u)).slice(0, HYPIXEL_BATCH);
+  const cache = caches.default;
+  const out: Record<string, { star: number; fkdr: number } | null> = {};
+  await Promise.all(
+    uuids.map(async (u) => {
+      const slot = new Request(`https://api.kromvia.com/_cache/hypixel/${u}`);
+      const hit = await cache.match(slot);
+      if (hit) return void (out[u] = await hit.json());
+      const res = await fetch(`https://api.hypixel.net/v2/player?uuid=${u}`, { headers: { "API-Key": key } });
+      if (!res.ok) return;
+      const stats = bedwars(((await res.json()) as { player?: HypixelPlayer | null }).player ?? null);
+      out[u] = stats;
+      c.executionCtx.waitUntil(cache.put(slot, Response.json(stats, { headers: { "cache-control": `public, max-age=${stats ? HYPIXEL_TTL : HYPIXEL_TTL / 3}` } })));
+    }),
+  );
+  return c.json(out);
 });
 
 publicClans(app as never);

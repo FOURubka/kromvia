@@ -419,6 +419,44 @@ pub async fn scan(instance_id: &str) -> Result<Vec<Conflict>, String> {
     .map_err(|e| e.to_string())
 }
 
+#[derive(Serialize, Clone)]
+pub struct Preflight {
+    pub sig: String,
+    pub errors: Vec<Conflict>,
+}
+
+static PREFLIGHT: std::sync::Mutex<Option<HashMap<String, Preflight>>> = std::sync::Mutex::new(None);
+
+fn mods_sig(instance_id: &str) -> Result<String, String> {
+    use std::hash::{Hash, Hasher};
+    let dir = instances::game_dir(instance_id)?.join("mods");
+    let mut files: Vec<(String, u64, u64)> = list(instance_id)?
+        .into_iter()
+        .filter(|f| f.folder == "mods" && f.enabled && !f.file.ends_with(DISABLED))
+        .map(|f| {
+            let meta = std::fs::metadata(dir.join(&f.file)).ok();
+            let modified = meta.as_ref().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs());
+            (f.file, meta.map_or(0, |m| m.len()), modified)
+        })
+        .collect();
+    files.sort();
+    let inst = instances::get(instance_id)?;
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    (files, &inst.mc_version, inst.loader.map(|l| format!("{:?}", l.kind))).hash(&mut h);
+    Ok(format!("{:016x}", h.finish()))
+}
+
+pub async fn preflight(instance_id: &str) -> Result<Preflight, String> {
+    let sig = mods_sig(instance_id)?;
+    if let Some(hit) = PREFLIGHT.lock().unwrap().as_ref().and_then(|m| m.get(instance_id)).filter(|p| p.sig == sig) {
+        return Ok(hit.clone());
+    }
+    let errors: Vec<Conflict> = scan(instance_id).await?.into_iter().filter(|c| c.severity == "error").collect();
+    let out = Preflight { sig, errors };
+    PREFLIGHT.lock().unwrap().get_or_insert_with(HashMap::new).insert(instance_id.to_string(), out.clone());
+    Ok(out)
+}
+
 pub fn jar_id(path: &std::path::Path) -> Option<String> {
     let mut zip = zip::ZipArchive::new(std::fs::File::open(path).ok()?).ok()?;
     Some(read_meta(&mut zip, Family::Fabric, 2).id).filter(|id| !id.is_empty())

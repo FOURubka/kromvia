@@ -38,7 +38,7 @@ type HubEvent =
   | { type: "party" }
   | { type: "party.invite"; party: string; from: Player };
 
-type GameAsk = { do?: string; id?: string; to?: string; text?: string; party?: string; url?: string; name?: string; ids?: unknown; data?: unknown; share?: unknown };
+type GameAsk = { do?: string; id?: string; to?: string; text?: string; party?: string; url?: string; name?: string; ids?: unknown; data?: unknown; share?: unknown; code?: string };
 
 const LOCAL_HOST = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|[^.]*$)/;
 const joinable = (servers: Record<string, string>) => Object.fromEntries(Object.entries(servers).filter(([, h]) => !LOCAL_HOST.test(h)));
@@ -133,6 +133,7 @@ function useSocialState() {
   const [gameTick, setGameTick] = useState(0);
   const [heads, setHeads] = useState<Record<string, string>>({});
   const [setup, setSetup] = useState<Record<string, unknown> | null>(null);
+  const [setupLink, setSetupLink] = useState<Record<string, unknown> | null>(null);
   const [myName, setMyName] = useState<{ a: string | null; b: string | null; font: string | null } | null>(null);
   const [card, setCard] = useState<Record<string, unknown> | null>(null);
   const cardFor = useRef<(name: string) => void>(() => {});
@@ -367,6 +368,18 @@ function useSocialState() {
           (e) => setSetup({ name, error: String(e), at: Date.now() }),
         );
       }
+      else if (a.do === "shareSetupLink" && a.data)
+        invoke<string>("share_setup", { setup: a.data }).then(
+          (url) => setSetupLink({ url, at: Date.now() }),
+          (e) => setSetupLink({ error: String(e), at: Date.now() }),
+        );
+      else if (a.do === "getShareSetup" && a.code) {
+        const code = a.code.split("/").filter(Boolean).pop() ?? "";
+        invoke<{ kind: string; data: unknown; from?: { name: string } }>("share_get", { code }).then(
+          (s) => setSetup(s.kind === "setup" ? { name: s.from?.name ?? code, code, data: s.data, at: Date.now() } : { name: code, code, error: t("cloud.notSetup"), at: Date.now() }),
+          (e) => setSetup({ name: code, code, error: String(e), at: Date.now() }),
+        );
+      }
       else if (a.do === "starred" && storeStarred(a.ids)) syncStats(instancesRef.current);
       else if (a.do === "gameStats" && addGameStats(a.data, a.share)) syncStats(instancesRef.current);
       setGameTick((n) => n + 1);
@@ -396,10 +409,11 @@ function useSocialState() {
       card,
       name: myName,
       setup,
+      setupLink,
       chat: chatWith ? { with: chatWith, messages: (chats[chatWith] ?? []).slice(-50).map((m) => ({ from: m.from, text: m.text, time: m.time })) } : null,
     };
     invoke("game_social", { state }).catch(() => {});
-  }, [gameTick, card, setup, myName, myId, myClan, clanChat, clanMembers, clanUnread, connected, error, gameFriends, online, unread, party, invites, chats, heads, rooms, servers]);
+  }, [gameTick, card, setup, setupLink, myName, myId, myClan, clanChat, clanMembers, clanUnread, connected, error, gameFriends, online, unread, party, invites, chats, heads, rooms, servers]);
   const totalUnread = Object.values(unread).reduce((a, b) => a + b, 0);
   const join = (id: string) => {
     const r = rooms[id];

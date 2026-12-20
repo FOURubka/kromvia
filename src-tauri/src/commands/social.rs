@@ -263,6 +263,11 @@ pub async fn share_screenshot_file(app: AppHandle) -> Result<Option<String>, Str
 }
 
 #[tauri::command]
+pub async fn share_setup(setup: Value) -> Result<String, String> {
+    Ok(social::page(&social::share("setup", setup).await?))
+}
+
+#[tauri::command]
 pub async fn share_get(code: String) -> Result<Value, String> {
     social::shared(&code).await
 }

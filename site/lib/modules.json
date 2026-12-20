@@ -372,6 +372,12 @@
   "text": "Shows entity hitboxes, by type of entity."
  },
  {
+  "id": "hypixel-stats",
+  "name": "Hypixel Stats",
+  "cat": "PvP",
+  "text": "On Hypixel, adds each player's Bed Wars star and final kill/death ratio to the tab list. Nicked players show as nick?. Player IDs go to the Kromvia server, which asks Hypixel."
+ },
+ {
   "id": "inventory",
   "name": "Inventory",
   "cat": "Utility & visuals",

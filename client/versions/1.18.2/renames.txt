@@ -97,6 +97,7 @@ org.jspecify.annotations.Nullable -> org.jetbrains.annotations.Nullable
 getIdentifier -> getLocation
 .getGameProfile().name() -> .getGameProfile().getName()
 .getProfile().name() -> .getProfile().getName()
+.getProfile().id() -> .getProfile().getId()
 mc.hasControlDown() -> net.minecraft.client.gui.screens.Screen.hasControlDown()
 mc.hasShiftDown() -> net.minecraft.client.gui.screens.Screen.hasShiftDown()
 getDeltaTracker -> getTimer

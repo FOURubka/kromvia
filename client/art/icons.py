@@ -129,6 +129,7 @@ ICONS = {
     "move_status": "directions_walk",
     "auto_respawn": "restart_alt",
     "auto_gg": "celebration",
+    "hypixel_stats": "bed",
     "repeat": "repeat",
     "repeat_one": "repeat_one",
     "speaker": "speaker",

@@ -33,12 +33,18 @@ pub fn run() {
         .manage(PendingContent::default())
         .manage(PendingLaunch(std::sync::Mutex::new(shortcut::requested(std::env::args()))))
         .setup(|app| {
-            paths::init(app.path().app_data_dir()?);
+            let portable = paths::portable();
+            let mut main = tauri::WebviewWindowBuilder::from_config(app.handle(), &app.config().app.windows[0])?;
+            if let Some(dir) = &portable {
+                main = main.data_directory(paths::webview_data(dir));
+            }
+            main.build()?;
+            paths::init(portable.unwrap_or(app.path().app_data_dir()?));
             crashlog::install();
             for inst in engine::instances::list() {
                 engine::content::end_safe_mode(&inst.id);
             }
-            if paths::root() != paths::default_root() {
+            if paths::root() != app.path().app_data_dir()? {
                 let _ = app.asset_protocol_scope().allow_directory(paths::instances(), true);
             }
             paths::init_resources(app.path().resource_dir()?);
@@ -294,6 +300,9 @@ pub fn run() {
             commands::social::share_screenshot,
             commands::social::share_screenshot_file,
             commands::social::share_get,
+            commands::social::share_setup,
+            commands::desktop::gamepad_connected,
+            commands::content::content_preflight,
             commands::social::build_install,
             commands::desktop::intro_video,
             commands::social::share_image,

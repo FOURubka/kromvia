@@ -251,3 +251,29 @@ pub fn intro_video(app: AppHandle, ext: String, offset: usize) -> Result<String,
     let end = (start + 256 * 1024).min(asset.bytes.len());
     Ok(base64::engine::general_purpose::STANDARD.encode(&asset.bytes[start..end]))
 }
+
+#[tauri::command]
+pub fn gamepad_connected() -> bool {
+    gamepad()
+}
+
+#[cfg(target_os = "linux")]
+fn gamepad() -> bool {
+    std::fs::read_to_string("/proc/bus/input/devices")
+        .map(|d| d.lines().any(|l| l.starts_with("H: Handlers=") && l.split_whitespace().any(|h| h.starts_with("js"))))
+        .unwrap_or(false)
+}
+
+#[cfg(windows)]
+fn gamepad() -> bool {
+    use windows::Win32::UI::Input::XboxController::{XInputGetState, XINPUT_STATE};
+    (0..4).any(|i| {
+        let mut state = XINPUT_STATE::default();
+        unsafe { XInputGetState(i, &mut state) == 0 }
+    })
+}
+
+#[cfg(not(any(target_os = "linux", windows)))]
+fn gamepad() -> bool {
+    false
+}

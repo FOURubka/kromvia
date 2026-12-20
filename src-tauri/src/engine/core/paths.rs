@@ -20,6 +20,17 @@ fn located(default: &Path) -> PathBuf {
         .unwrap_or_else(|| default.to_path_buf())
 }
 
+pub const PORTABLE_DIR: &str = "kromvia-data";
+
+pub fn portable() -> Option<PathBuf> {
+    let exe = std::env::var_os("APPIMAGE").map(PathBuf::from).or_else(|| std::env::current_exe().ok())?;
+    Some(exe.parent()?.join(PORTABLE_DIR)).filter(|d| d.is_dir())
+}
+
+pub fn webview_data(portable: &Path) -> PathBuf {
+    portable.join("webview")
+}
+
 pub fn default_root() -> &'static Path {
     DEFAULT.get().expect("paths::init was not called")
 }

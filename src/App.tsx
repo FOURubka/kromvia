@@ -9,6 +9,7 @@ import { Select } from "./ui/Select";
 import type { MessageKey } from "./i18n/en";
 import { Accounts } from "./accounts/Accounts";
 import { Builds } from "./builds/Builds";
+import { PreflightDialog } from "./home/Preflight";
 import { Content, type Kind } from "./content/Content";
 import { Friends } from "./friends/Friends";
 import { SocialProvider, useSocial } from "./friends/social";
@@ -226,6 +227,7 @@ function App() {
         )}
         {keysHelp && <HotkeyHelp onClose={() => setKeysHelp(false)} />}
         {!intro && <UpdatePrompt />}
+        <PreflightDialog />
         {palette && <Palette pages={pages} onPage={setPage} onClose={() => setPalette(false)} />}
         <LaunchKeys onPage={setPage} />
         <NoteSources />

@@ -44,6 +44,7 @@ export function asset(token: string, id: string) {
 
 const INSTALLERS: [string, RegExp][] = [
   ["windows", /_x64-setup\.exe$/],
+  ["windows-portable", /_x64-portable\.zip$/],
   ["macos", /_aarch64\.dmg$/],
   ["linux-appimage", /\.AppImage$/],
   ["linux-deb", /\.deb$/],

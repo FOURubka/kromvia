@@ -21,5 +21,9 @@ export default async function Image({ params }: { params: Promise<{ code: string
       lines: [`Minecraft ${sh.data.dependencies.minecraft}${loader ? ` · ${loader[0].replace("-loader", "")}` : ""} · ${mods} mods`, `by ${sh.from.name} · code ${code.toUpperCase()}`],
     });
   }
+  if (sh?.kind === "setup") {
+    const on = Object.values(sh.data.modules ?? {}).filter(Boolean).length;
+    return ogCard({ title: `${sh.from.name}'s setup`, badge: "HUD setup", lines: [`${on} modules on`, `code ${code.toUpperCase()}`] });
+  }
   return ogCard({ title: sh?.kind === "log" ? "Shared log" : "Kromvia", lines: [`kromvia.com/s/${code.toUpperCase()}`] });
 }

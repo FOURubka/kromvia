@@ -22,7 +22,7 @@ fn updater(app: &AppHandle, beta: bool) -> Result<tauri_plugin_updater::Updater,
 
 #[tauri::command]
 pub async fn update_check(app: AppHandle, beta: Option<bool>) -> Result<Option<Available>, String> {
-    if app.path().resource_dir().is_ok_and(|d| d.join("package-managed").exists()) {
+    if app.path().resource_dir().is_ok_and(|d| d.join("package-managed").exists()) || crate::engine::core::paths::portable().is_some() {
         return Ok(None);
     }
     let update = updater(&app, beta.unwrap_or(false))?.check().await.map_err(|e| e.to_string())?;

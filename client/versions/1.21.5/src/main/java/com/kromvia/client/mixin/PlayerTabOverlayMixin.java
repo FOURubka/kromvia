@@ -30,5 +30,6 @@ public class PlayerTabOverlayMixin {
 	@org.spongepowered.asm.mixin.injection.Inject(method = "getNameForDisplay", at = @org.spongepowered.asm.mixin.injection.At("RETURN"), cancellable = true)
 	private void kromvia$streamer(net.minecraft.client.multiplayer.PlayerInfo info, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.network.chat.Component> cir) {
 		if (com.kromvia.client.module.Privacy.on()) cir.setReturnValue(com.kromvia.client.module.Privacy.mask(cir.getReturnValue()));
+		cir.setReturnValue(com.kromvia.client.module.HypixelStats.decorate(info, cir.getReturnValue()));
 	}
 }

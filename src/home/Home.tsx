@@ -15,6 +15,7 @@ import { CrashHelp } from "./CrashHelp";
 import { NewInstance } from "./NewInstance";
 import { ImportInstances } from "./ImportInstances";
 import { MinimapOffer } from "./MinimapOffer";
+import { ControllerOffer } from "./ControllerOffer";
 import { TileMenu } from "./TileMenu";
 import { Select } from "../ui/Select";
 import { useSocial } from "../friends/social";
@@ -435,6 +436,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Nav) => void }) {
               {clientNote && <small className="muted">{clientNote}</small>}
               <LaunchError instanceId={current.id} onAccounts={() => onNavigate("accounts")} />
               {run && <MinimapOffer inst={current} />}
+              {!run && <ControllerOffer inst={current} />}
             </div>
           ) : (
             <div className="launchpad-center">

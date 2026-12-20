@@ -22,7 +22,7 @@ const T = {
     desc: (n: string) => `${n} on Kromvia: skin, cosmetics and likes.`, missing: "Player not found",
     verified: "Verified Minecraft account", likes: "likes", joined: "joined", wearing: "Wearing", cape: "Kromvia cape", devCape: "Developer cape", nothing: "Nothing yet.", badges: "Badges",
     early: ["Early bird", "Joined in Kromvia's first year"], verifiedBadge: ["Verified", "Linked a Minecraft account"], liked: ["Liked", "10 likes or more"], famous: ["Famous", "100 likes or more"],
-    like: (n: string) => `Like ${n} from the launcher: Profile → Top.`, get: "Get Kromvia",
+    like: (n: string) => `Like ${n} from the launcher: Profile → Top.`, get: "Get Kromvia", embed: "Card image for Discord or forums:",
     about: "About me", music: "On repeat", listen: "Listen", favourites: "Favourites", mob: "Mob", block: "Block", biome: "Biome", version: "Version",
     hours: "hours played", launches: "launches", worlds: "worlds", modules: "Favourite modules", gallery: "Gallery", inGame: "In game", kills: "kills", deaths: "deaths", cps: "best CPS", elytra: "km on elytra", totems: "totems popped",
     server: "Main server", looking: "Looking to play", mods: "Mods I use", shot: "Showcase", links: "Connections",
@@ -32,7 +32,7 @@ const T = {
     desc: (n: string) => `${n} у Kromvia: скін, косметика й лайки.`, missing: "Гравця не знайдено",
     verified: "Підтверджений акаунт Minecraft", likes: "лайків", joined: "з нами від", wearing: "Вдягнено", cape: "Плащ Kromvia", devCape: "Плащ розробника", nothing: "Поки нічого.", badges: "Бейджі",
     early: ["Рання пташка", "Приєднався в перший рік Kromvia"], verifiedBadge: ["Підтверджений", "Привʼязав акаунт Minecraft"], liked: ["Улюбленець", "10 лайків і більше"], famous: ["Зірка", "100 лайків і більше"],
-    like: (n: string) => `Лайкнути ${n} можна в лаунчері: Профіль → Топ.`, get: "Отримати Kromvia",
+    like: (n: string) => `Лайкнути ${n} можна в лаунчері: Профіль → Топ.`, get: "Отримати Kromvia", embed: "Картка-зображення для Discord чи форумів:",
     about: "Про мене", music: "Зараз слухаю", listen: "Слухати", favourites: "Улюблене", mob: "Моб", block: "Блок", biome: "Біом", version: "Версія",
     hours: "годин у грі", launches: "запусків", worlds: "світів", modules: "Улюблені модулі", gallery: "Галерея", inGame: "У грі", kills: "вбивств", deaths: "смертей", cps: "рекорд CPS", elytra: "км на елітрі", totems: "тотемів",
     server: "Основний сервер", looking: "Шукаю з ким грати", mods: "Мої моди", shot: "Вітрина", links: "Звʼязки",
@@ -303,6 +303,9 @@ export default async function Profile({ params }: PageProps<"/u/[name]">) {
 
         <p className={s.like}>
           {t.like(p.name)} <Link href="/download">{t.get}</Link>
+        </p>
+        <p className={s.like}>
+          {t.embed} <a href={`/u/${p.name}/card.png`}>kromvia.com/u/{p.name}/card.png</a>
         </p>
       </div>
     </div>

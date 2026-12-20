@@ -29,7 +29,7 @@ public class ProfilesScreen extends KScreen {
 		int x = (width - W) / 2;
 		int y = height / 2 - (MAX_ROWS * ROW + 60) / 2;
 		name = new EditBox(font, x, y + 18, W - 64, 20, Component.literal("Name"));
-		name.setMaxLength(32);
+		name.setMaxLength(64);
 		name.setValue(draft);
 		name.setResponder(v -> draft = v);
 		addRenderableWidget(name);
@@ -68,7 +68,32 @@ public class ProfilesScreen extends KScreen {
 			}).flat());
 			ry += ROW;
 		}
-		addRenderableWidget(new KButton(x, y + 48 + MAX_ROWS * ROW + 8, W, 20, Component.literal("Back"), b -> onClose()));
+		int by = y + 48 + MAX_ROWS * ROW + 8;
+		int bw = (W - 8) / 3;
+		addRenderableWidget(new KButton(x, by, bw, 20, Component.literal("Share link"), b -> {
+			if (!com.kromvia.client.Social.available()) {
+				status = "Sharing needs the Kromvia launcher";
+				return;
+			}
+			status = "";
+			com.kromvia.client.Social.shareSetupLink(Config.exportSetup());
+		}));
+		addRenderableWidget(new KButton(x + bw + 4, by, bw, 20, Component.literal("Import code"), b -> {
+			String code = draft.trim();
+			if (code.isEmpty()) {
+				status = "Paste a setup link or code into the box first";
+				return;
+			}
+			if (!com.kromvia.client.Social.available()) {
+				status = "Importing needs the Kromvia launcher";
+				return;
+			}
+			status = "";
+			draft = "";
+			com.kromvia.client.Social.askSetupCode(code);
+			rebuild();
+		}));
+		addRenderableWidget(new KButton(x + 2 * (bw + 4), by, W - 2 * (bw + 4), 20, Component.literal("Back"), b -> onClose()));
 	}
 
 	private void load(String p) {
@@ -93,7 +118,9 @@ public class ProfilesScreen extends KScreen {
 		int y = height / 2 - (MAX_ROWS * ROW + 60) / 2;
 		g.drawString(font, "PROFILES", x, y + 4, UiStyle.TEXT, false);
 		if (all.isEmpty()) g.drawString(font, "No profiles yet. Name the current setup and save it.", x, y + 54, UiStyle.MUTED, false);
-		g.drawCenteredString(font, status.isEmpty() ? "Profiles are shared by all your builds." : status, width / 2, height - 14, UiStyle.MUTED);
+		String shown = status;
+		if (shown.isEmpty()) shown = com.kromvia.client.Social.setupStatus() != null ? com.kromvia.client.Social.setupStatus() : com.kromvia.client.Social.linkStatus() != null ? com.kromvia.client.Social.linkStatus() : "Profiles are shared by all your builds.";
+		g.drawCenteredString(font, shown, width / 2, height - 14, UiStyle.MUTED);
 	}
 
 	@Override

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useJobs, type JobProgress } from "./jobs";
@@ -46,6 +46,8 @@ export type Crash = { cause: CrashCause; detail: string | null; report: string |
 export type ModsChange = { removed: string[]; added: string[] };
 type ExitEvent = RunInfo & { code: number | null; crash: Crash | null };
 export type LaunchExtra = { join?: string; world?: string; room?: boolean; safe?: boolean };
+export type PreflightIssue = { severity: string; kind: string; id: string; name: string | null; files: string[]; wanted: string | null; found: string | null };
+type Preflight = { sig: string; errors: PreflightIssue[] };
 
 const NICK_KEY = "kromvia.nickname";
 const OFFLINE_KEY = "kromvia.offlineAccounts";
@@ -228,10 +230,28 @@ function useLauncherState(onNeedAccount: () => void) {
     );
   };
 
+  const [preflight, setPreflight] = useState<(Preflight & { inst: Instance; extra: LaunchExtra }) | null>(null);
+  const accepted = useRef<Record<string, string>>({});
   const play = (inst: Instance, extra: LaunchExtra = {}) => {
     if (!account && !NICK.test(nick.trim())) return onNeedAccount();
     if (!account) rememberNick();
-    launch(inst, extra, account?.id ?? null, nick.trim());
+    const go = () => launch(inst, extra, account?.id ?? null, nick.trim());
+    if (extra.safe || !inst.loader || running.some((r) => r.instanceId === inst.id)) return go();
+    invoke<Preflight>("content_preflight", { instanceId: inst.id }).then(
+      (p) => (p.errors.length && accepted.current[inst.id] !== p.sig ? setPreflight({ ...p, inst, extra }) : go()),
+      go,
+    );
+  };
+  const recheck = () => {
+    if (!preflight) return;
+    const { inst, extra } = preflight;
+    invoke<Preflight>("content_preflight", { instanceId: inst.id }).then((p) => setPreflight({ ...p, inst, extra }), () => {});
+  };
+  const playAnyway = () => {
+    if (!preflight) return;
+    accepted.current[preflight.inst.id] = preflight.sig;
+    setPreflight(null);
+    launch(preflight.inst, preflight.extra, account?.id ?? null, nick.trim());
   };
   const joinRoom = (room: string, mc: string, friend?: string) => {
     const inst = (current?.mcVersion === mc ? current : undefined) ?? instances.find((i) => i.mcVersion === mc && i.loader) ?? instances.find((i) => i.mcVersion === mc);
@@ -256,6 +276,7 @@ function useLauncherState(onNeedAccount: () => void) {
   const warmKey = current && `${current.id}|${current.mcVersion}|${current.loader?.kind}|${current.loader?.version}`;
   useEffect(() => {
     if (current) invoke("instance_prefetch", { id: current.id }).catch(() => {});
+    if (current?.loader) invoke("content_preflight", { instanceId: current.id }).catch(() => {});
   }, [warmKey]);
   const jobOf = (id: string): JobProgress | undefined => jobs[`launch-${id}`];
   const runOf = (id: string) => running.find((r) => r.instanceId === id);
@@ -288,6 +309,10 @@ function useLauncherState(onNeedAccount: () => void) {
     hosting,
     joinRoom,
     play,
+    preflight,
+    recheck,
+    playAnyway,
+    closePreflight: () => setPreflight(null),
     jobOf,
     runOf,
   };

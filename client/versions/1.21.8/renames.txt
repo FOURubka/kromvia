@@ -16,6 +16,7 @@ getIdentifier -> getLocation
 AvatarRenderState -> PlayerRenderState
 .getGameProfile().name() -> .getGameProfile().getName()
 .getProfile().name() -> .getProfile().getName()
+.getProfile().id() -> .getProfile().getId()
 mc.hasControlDown() -> net.minecraft.client.gui.screens.Screen.hasControlDown()
 mc.hasShiftDown() -> net.minecraft.client.gui.screens.Screen.hasShiftDown()
 # ChatScreen takes only the text before 1.21.9.

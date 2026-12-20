@@ -11,7 +11,7 @@ const T = {
     head: "Get Kromvia",
     released: (v: string, d: string) => `Version ${v}, released ${d}. It updates itself after that.`,
     soon: "The first release is on its way. Check back soon.",
-    notes: { windows: "Windows 10 and 11, 64-bit", macos: "Apple Silicon", linux: "AppImage for any distro, or a .deb for Debian and Ubuntu" },
+    notes: { windows: "Windows 10 and 11, 64-bit. The portable .zip keeps all data in its own folder", macos: "Apple Silicon", linux: "AppImage for any distro, or a .deb for Debian and Ubuntu. A kromvia-data folder next to the AppImage makes it portable" },
     download: "Download", comingSoon: "Coming soon", yours: "Your system",
     after: "After installing",
     steps: ["Sign in with Microsoft, or play offline with a nickname.", "Create an instance: pick a version and a loader.", "Press Play. In game, Right Shift opens the Kromvia menu."],
@@ -22,7 +22,7 @@ const T = {
     head: "Отримати Kromvia",
     released: (v: string, d: string) => `Версія ${v}, вийшла ${d}. Далі оновлюється сама.`,
     soon: "Перший реліз уже на підході. Заглядай незабаром.",
-    notes: { windows: "Windows 10 і 11, 64-біт", macos: "Apple Silicon", linux: "AppImage для будь-якого дистрибутива або .deb для Debian і Ubuntu" },
+    notes: { windows: "Windows 10 і 11, 64-біт. Портативний .zip тримає всі дані у своїй папці", macos: "Apple Silicon", linux: "AppImage для будь-якого дистрибутива або .deb для Debian і Ubuntu. Папка kromvia-data поруч з AppImage робить його портативним" },
     download: "Завантажити", comingSoon: "Скоро", yours: "Твоя система",
     after: "Після встановлення",
     steps: ["Увійди через Microsoft або грай офлайн з ніком.", "Створи збірку: вибери версію й лоадер.", "Натисни Грати. У грі Right Shift відкриває меню Kromvia."],
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const PLATFORMS: { os: Os; name: string; bee: string; files: { id: string; label?: string }[] }[] = [
-  { os: "windows", name: "Windows", bee: "os-windows", files: [{ id: "windows" }] },
+  { os: "windows", name: "Windows", bee: "os-windows", files: [{ id: "windows" }, { id: "windows-portable", label: "Portable .zip" }] },
   { os: "macos", name: "macOS", bee: "os-macos", files: [{ id: "macos" }] },
   { os: "linux", name: "Linux", bee: "os-linux", files: [{ id: "linux-appimage", label: "AppImage" }, { id: "linux-deb", label: ".deb" }] },
 ];

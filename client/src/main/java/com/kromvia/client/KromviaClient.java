@@ -82,6 +82,7 @@ public class KromviaClient implements ClientModInitializer {
 			com.kromvia.client.module.Privacy.INSTANCE,
 			com.kromvia.client.module.AutoGG.INSTANCE,
 			com.kromvia.client.module.PartyHud.INSTANCE,
+			com.kromvia.client.module.HypixelStats.INSTANCE,
 			com.kromvia.client.ui.UiFont.FONT);
 
 	private static List<Module> withFx(Module... modules) {

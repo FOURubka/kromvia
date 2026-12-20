@@ -114,6 +114,7 @@ looking_at
 move_status
 auto_respawn
 auto_gg
+hypixel_stats
 repeat
 repeat_one
 speaker

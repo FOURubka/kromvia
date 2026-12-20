@@ -14,6 +14,9 @@ const T = {
     by: "From", open: "Open in Kromvia", get: "Get Kromvia",
     install: (c: string) => <>Nothing happened? In Kromvia, press &quot;New instance&quot;, pick &quot;Friend&apos;s code&quot; and enter <b>{c}</b>.</>,
     buildDesc: (n: string, mc: string, mods: number) => `Kromvia instance "${n}" for Minecraft ${mc}, ${mods} mods.`,
+    setup: (n: string) => `${n}'s Kromvia setup`, on: (n: number) => `${n} modules on`, placed: (n: number) => `${n} placed on the HUD`,
+    setupDesc: (n: string, on: number) => `${n}'s in-game Kromvia modules, settings and HUD layout, ${on} modules on.`,
+    setupHow: (c: string) => <>In the game, open the Kromvia menu, go to Profiles, paste <b>{c}</b> into the box and press &quot;Import code&quot;. Your current setup is saved as Backup first.</>,
   },
   uk: {
     title: "Поширено з Kromvia", shot: "Скріншот", from: (c: string) => `Поширено з Kromvia · код ${c}`, log: "Лог",
@@ -22,6 +25,9 @@ const T = {
     by: "Від", open: "Відкрити в Kromvia", get: "Завантажити Kromvia",
     install: (c: string) => <>Нічого не сталось? У Kromvia натисни «Нова збірка», обери «Код друга» і введи <b>{c}</b>.</>,
     buildDesc: (n: string, mc: string, mods: number) => `Збірка Kromvia «${n}» для Minecraft ${mc}, модів: ${mods}.`,
+    setup: (n: string) => `Налаштування Kromvia від ${n}`, on: (n: number) => `увімкнено модулів: ${n}`, placed: (n: number) => `на HUD: ${n}`,
+    setupDesc: (n: string, on: number) => `Модулі, налаштування і розкладка HUD Kromvia від ${n}, увімкнено модулів: ${on}.`,
+    setupHow: (c: string) => <>У грі відкрий меню Kromvia, зайди в Profiles, встав <b>{c}</b> у поле і натисни «Import code». Твої поточні налаштування спершу збережуться як Backup.</>,
   },
 };
 
@@ -32,6 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/s/[code]">): Prom
     const mods = sh.data.files.filter((f) => f.path.startsWith("mods/")).length;
     return { title: sh.data.name, description: t.buildDesc(sh.data.name, sh.data.dependencies.minecraft, mods) };
   }
+  if (sh?.kind === "setup") return { title: t.setup(sh.from.name), description: t.setupDesc(sh.from.name, Object.values(sh.data.modules ?? {}).filter(Boolean).length) };
   return { title: sh?.kind === "log" ? t.log : t.title };
 }
 
@@ -56,6 +63,26 @@ export default async function Shared({ params }: PageProps<"/s/[code]">) {
       <div className={`wrap ${s.page}`}>
         <h1 className={s.title}>{t.log}</h1>
         <pre className={`block ${s.log}`}>{sh.text}</pre>
+      </div>
+    );
+
+  if (sh.kind === "setup")
+    return (
+      <div className={`wrap ${s.page}`}>
+        <h1 className={s.title}>{t.setup(sh.from.name)}</h1>
+        <div className={s.chips}>
+          <span className="chip on">{t.on(Object.values(sh.data.modules ?? {}).filter(Boolean).length)}</span>
+          <span className="chip">{t.placed(Object.keys(sh.data.hud ?? {}).length)}</span>
+        </div>
+        <p className="muted">
+          {t.by} <Link href={`/u/${sh.from.name}`}>{sh.from.name}</Link>
+        </p>
+        <p>{t.setupHow(code.toUpperCase())}</p>
+        <div className={s.actions}>
+          <Link href="/download" className="btn ghost">
+            {t.get}
+          </Link>
+        </div>
       </div>
     );
 

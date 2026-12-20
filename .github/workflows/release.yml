@@ -66,6 +66,21 @@ jobs:
           uploadUpdaterJson: true
           tauriScript: bun run tauri
 
+      - name: Portable zip
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          $zip = "Kromvia_${v}_x64-portable.zip"
+          New-Item -ItemType Directory -Force Kromvia/kromvia-data | Out-Null
+          Set-Content Kromvia/kromvia-data/README.txt "Kromvia keeps all its data in this folder. Move the whole Kromvia folder to take it with you. Updates are not automatic here: download a new zip from kromvia.com/download."
+          Copy-Item src-tauri/target/release/kromvia.exe Kromvia/Kromvia.exe
+          Copy-Item -Recurse src-tauri/target/release/client, src-tauri/target/release/backgrounds Kromvia
+          Compress-Archive -Path Kromvia -DestinationPath $zip
+          gh release upload "${{ github.ref_name }}" $zip --clobber
+
   sign-windows:
     name: Sign Windows installer
     needs: release

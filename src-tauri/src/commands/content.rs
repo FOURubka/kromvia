@@ -166,6 +166,11 @@ pub async fn content_conflicts(instance_id: String) -> Result<Vec<content::confl
     content::conflicts::scan(&instance_id).await
 }
 
+#[tauri::command]
+pub async fn content_preflight(instance_id: String) -> Result<content::conflicts::Preflight, String> {
+    content::conflicts::preflight(&instance_id).await
+}
+
 /// The enabled jar in `mods` whose mod id is `mod_id`, so a crash that names a mod can turn that file off.
 #[tauri::command]
 pub async fn content_mod_file(instance_id: String, mod_id: String) -> Result<Option<String>, String> {

@@ -133,6 +133,7 @@ public final class ModuleInfo {
 		put("looking_at", "looking_at", "Names the block or mob you are looking at.");
 		put("move_status", "move_status", "Shows if you are sprinting, sneaking, swimming, gliding or flying.");
 		put("auto_respawn", "auto_respawn", "Respawns you after you die. Never in hardcore.");
+		put("hypixel_stats", "hypixel_stats", "On Hypixel, adds each player's Bed Wars star and final kill/death ratio to the tab list. Nicked players show as nick?. Player IDs go to the Kromvia server, which asks Hypixel.");
 		put("auto_gg", "auto_gg", "Says gg for you when a game ends. Knows the big servers, and you can add your own trigger words.");
 		put("party_pings", "party_pings", "Press Z to mark the block you look at. Your party and clanmates on the same server see the mark, except on PvP servers where it is off.");
 		put("frame_report", "frame_report", "Tells the launcher your FPS and 1% lows, so it can warn you when a mod update makes the game slower.");

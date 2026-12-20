@@ -31,6 +31,7 @@ export type BuildIndex = {
 
 export type Share =
   | { kind: "build"; data: BuildIndex; created: number; from: { id: string; name: string; verified: boolean } }
+  | { kind: "setup"; data: { modules?: Record<string, boolean>; hud?: Record<string, unknown> }; created: number; from: { id: string; name: string; verified: boolean } }
   | { kind: "log"; text: string }
   | { kind: "screenshot"; url: string };
 

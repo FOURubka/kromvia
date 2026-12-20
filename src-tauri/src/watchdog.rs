@@ -64,7 +64,8 @@ pub fn start(app: &AppHandle) {
 fn clear_cache(app: &AppHandle) {
     let p = app.path();
     let data = ["WebKitCache", "CacheStorage", "EBWebView/Default/Cache", "EBWebView/Default/Code Cache", "EBWebView/Default/GPUCache"];
-    for dir in [p.app_local_data_dir(), p.app_data_dir()].into_iter().flatten() {
+    let portable = crate::engine::core::paths::portable().map(|d| crate::engine::core::paths::webview_data(&d));
+    for dir in [p.app_local_data_dir().ok(), p.app_data_dir().ok(), portable].into_iter().flatten() {
         for rel in data {
             let _ = std::fs::remove_dir_all(dir.join(rel));
         }

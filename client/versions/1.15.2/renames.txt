@@ -181,3 +181,4 @@ com.mojang.blaze3d.systems.RenderSystem.getDevice().getRenderer() -> com.mojang.
 InputConstants.KEY_K -> org.lwjgl.glfw.GLFW.GLFW_KEY_K
 InputConstants.KEY_F -> org.lwjgl.glfw.GLFW.GLFW_KEY_F
 .getProfile().name() -> .getProfile().getName()
+.getProfile().id() -> .getProfile().getId()
