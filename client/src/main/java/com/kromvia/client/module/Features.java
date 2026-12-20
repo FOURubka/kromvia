@@ -266,7 +266,7 @@ public final class Features {
 	private static final java.util.regex.Pattern FROM_MOD = java.util.regex.Pattern.compile("from mod ([A-Za-z0-9_.-]+)");
 	private static final String[] OWN = {"java.", "javax.", "jdk.", "sun.", "net.minecraft.", "com.mojang.", "org.spongepowered.", "net.fabricmc.", "net.neoforged.", "net.minecraftforge.", "cpw.mods.", "com.llamalad7.", "com.kromvia.", "org.lwjgl.", "it.unimi.", "com.google.", "org.apache.", "io.netty.", "org.slf4j."};
 
-	static String culprit(Throwable error) {
+	public static String culprit(Throwable error) {
 		for (Throwable t = error; t != null; t = t.getCause()) {
 			java.util.regex.Matcher m = FROM_MOD.matcher(String.valueOf(t.getMessage()));
 			if (m.find()) return m.group(1);
