@@ -261,6 +261,7 @@ public final class Fx {
 		private record Pose(double x, double y, double z, float body, float head, float pitch, float walk, float speed, boolean crouch, int born) {}
 
 		private final ArrayDeque<Pose> poses = new ArrayDeque<>();
+		private Pose last;
 		private int age;
 
 		Trails() {
@@ -272,21 +273,23 @@ public final class Fx {
 		public void tick(Minecraft mc) {
 			if (mc.player == null) {
 				poses.clear();
+				last = null;
 				return;
 			}
 			age++;
 			int life = Math.round(length.value());
 			while (!poses.isEmpty() && age - poses.peekLast().born > life) poses.removeLast();
 			LivingEntity e = mc.player;
-			Pose last = poses.peekFirst();
 			if (age % Math.round(gap.value()) != 0) return;
 			if (last != null && e.distanceToSqr(last.x, last.y, last.z) < 0.04) return;
-			poses.addFirst(new Pose(e.getX(), e.getY(), e.getZ(), e.yBodyRot, e.getYHeadRot(), e.getXRot(), Ver.walkPos(e, 1), Ver.walkSpeed(e, 1), e.isCrouching(), age));
+			last = new Pose(e.getX(), e.getY(), e.getZ(), e.yBodyRot, e.getYHeadRot(), e.getXRot(), Ver.walkPos(e, 1), Ver.walkSpeed(e, 1), e.isCrouching(), age);
+			poses.addFirst(last);
 		}
 
 		@Override
 		public void disable(Minecraft mc) {
 			poses.clear();
+			last = null;
 		}
 
 		@Override

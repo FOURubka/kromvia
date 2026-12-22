@@ -127,5 +127,48 @@
       "bow_tie"
     ],
     "effect": "enchant"
+  },
+  {
+    "id": "beekeeper",
+    "name": "Beekeeper",
+    "items": [
+      "beekeeper_hat",
+      "beekeeper_hive",
+      "beekeeper_suit"
+    ],
+    "effect": "petals"
+  },
+  {
+    "id": "diver",
+    "name": "Deep Diver",
+    "items": [
+      "diver_helmet",
+      "diver_tanks",
+      "diver_harpoon",
+      "diver_suit"
+    ],
+    "effect": "sparkles"
+  },
+  {
+    "id": "forager",
+    "name": "Forager",
+    "items": [
+      "forager_cap",
+      "forager_basket",
+      "forager_stick",
+      "forager_coat"
+    ],
+    "effect": "spores"
+  },
+  {
+    "id": "fisherman",
+    "name": "Fisherman",
+    "items": [
+      "fisherman_hat",
+      "fisherman_catch",
+      "fisherman_rod",
+      "fisherman_coat"
+    ],
+    "effect": "rain_cloud"
   }
 ]

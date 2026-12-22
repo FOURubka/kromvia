@@ -50,7 +50,7 @@ function Stage({ skin, slim, outfit }: { skin: string | null; slim: boolean; out
     v.autoRotateSpeed = 0.5;
     v.controls.enableZoom = false;
     v.zoom = 0.75;
-    v.globalLight.intensity = 2.4;
+    v.globalLight.intensity = 2.85;
     const ro = new ResizeObserver(() => v.setSize(el.clientWidth, el.clientHeight));
     ro.observe(el);
     setViewer(v);
